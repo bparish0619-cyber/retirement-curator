@@ -153,6 +153,14 @@
         .btn:disabled { cursor: not-allowed; opacity: 0.48; }
         .btn.armed { border-color: var(--accent-orange); color: var(--accent-orange); background: var(--milestone-bg); }
 
+        /* --- Next-step path buttons (2026-12-12 flow pass) ---
+           One button at the foot of each view, following the mode's
+           tab order, so the tabs read as a path a beginner can walk.
+           The buttons carry data-target like the nav buttons, so the
+           shell script wires them with no extra code. The row is
+           .no-print, so the printed report never shows them. */
+        .nextrow { display: flex; justify-content: flex-end; margin-top: 20px; }
+
         /* --- Beginner defaults layer --- */
         .guide-card { border-color: var(--primary); }
         .guide-layout { display: flex; gap: 18px; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; }
@@ -291,7 +299,7 @@
 
         /* --- Plan verdict strip (preview build, 2026-12-12) ---
            One compact status line repeated at the top of Outlook,
-           Income, and Risk Lab, driven by the same engine outputs.
+           Income, and Stress Test, driven by the same engine outputs.
            Advanced only, so the documented Simple view composition
            stays untouched; hidden in print, where the report summary
            already carries these figures. */
@@ -706,13 +714,13 @@
 <aside id="sidebar" aria-label="Sections">
     <div class="side-brand"><div class="nb-eyebrow">Northbrand Collective</div><span class="nl">Retirement Strategy Center</span><span class="ns">Retirement</span></div>
     <nav class="side-nav">
-        <button type="button" class="navbtn simple-only" data-target="answers"><span class="nl">Your Answers</span><span class="ns">Answers</span></button>
         <button type="button" class="navbtn" data-target="plan"><span class="nl">Plan</span><span class="ns">Plan</span></button>
         <button type="button" class="navbtn" data-target="outlook"><span class="nl">Outlook</span><span class="ns">Outlook</span></button>
         <button type="button" class="navbtn" data-target="income"><span class="nl">Income</span><span class="ns">Income</span></button>
-        <button type="button" class="navbtn adv-only" data-target="risk"><span class="nl">Risk Lab</span><span class="ns">Risk</span></button>
+        <button type="button" class="navbtn adv-only" data-target="risk"><span class="nl">Stress Test</span><span class="ns">Stress</span></button>
         <button type="button" class="navbtn adv-only" data-target="strategy"><span class="nl">Strategy</span><span class="ns">Strategy</span></button>
         <button type="button" class="navbtn adv-only" data-target="details"><span class="nl">Details</span><span class="ns">Details</span></button>
+        <button type="button" class="navbtn simple-only" data-target="answers"><span class="nl">Your Plan</span><span class="ns">Your Plan</span></button>
     </nav>
     <button type="button" id="foldBtn" class="foldbtn" aria-expanded="true" aria-label="Fold or unfold the sidebar">&#8249;</button>
 </aside>
@@ -743,15 +751,17 @@
 
 <main>
 <!-- ============================================================
-     YOUR ANSWERS (Simple view only)
+     YOUR PLAN (Simple view only; view key and hash stay "answers")
      Three plain answers computed from the same engine values the
      Advanced view renders: the target portfolio, the goal solver's
      required saving, and the Moderate path's reach age, plus the
-     income simulator's funded-through age.
+     income simulator's funded-through age. Since the 2026-12-12
+     flow pass this view closes the Simple path (Plan, Outlook,
+     Income, Your Plan): it is the takeaway, not the opener.
      ============================================================ -->
 <section id="answers" class="simple-only view" data-view="answers">
-    <h2 class="section-title">Your answers</h2>
-    <p class="section-sub">The three numbers most people come here for, from the figures in Plan below.</p>
+    <h2 class="section-title">Your Plan</h2>
+    <p class="section-sub">The three numbers most people come here for, from the figures you set in Plan.</p>
     <div class="answers-grid">
         <div class="answer-card">
             <h3>How much you need</h3>
@@ -824,7 +834,7 @@
 <section id="plan" class="view" data-view="plan">
     <h2 class="section-title">Plan</h2>
     <p class="section-sub adv-only">Start with the household facts. You can stop after the first two cards and still get a complete result from Outlook and Income. Every setting is a number box: type the exact figure you want.</p>
-    <p class="section-sub simple-only">Your numbers. Four quick things, and everything else is set for you.</p>
+    <p class="section-sub simple-only">Your numbers. Four quick things, and everything else is set for you: then see what they build, whether it lasts, and your plan at the end.</p>
 
     <div class="card guide-card no-print adv-only" id="guideCard">
         <div class="guide-layout">
@@ -1127,6 +1137,9 @@
             <p class="card-note">Coverage uses each plan's Moderate path. Funded-through age and ending balance use the income scenario saved with each plan. Comparing runs both plans through the same engine, then restores the plan you were editing.</p>
         </div>
     </div>
+    <div class="nextrow no-print">
+        <button type="button" class="btn primary" data-target="outlook">Next: what will it build?</button>
+    </div>
 </section>
 
 <!-- ============================================================
@@ -1246,6 +1259,9 @@
             <p class="card-note">The required amount comes from the Goal tools solver under the Moderate path. Setting it changes only the annual investment in Step 2.</p>
         </div>
     </div>
+    <div class="nextrow no-print">
+        <button type="button" class="btn primary" data-target="income">Next: does it last?</button>
+    </div>
 </section>
 
 <!-- ============================================================
@@ -1322,14 +1338,20 @@
         </div>
         <p class="card-note">Room above the goal can also mean saving less or retiring earlier. The Goal tools and What-if sections can show those sides.</p>
     </div>
+    <div class="nextrow no-print simple-only">
+        <button type="button" class="btn primary" data-target="answers">Next: what do I do now?</button>
+    </div>
+    <div class="nextrow no-print adv-only">
+        <button type="button" class="btn primary" data-target="risk">Next: what could go wrong?</button>
+    </div>
 </section>
 
 <!-- ============================================================
-     SECTION 4: RISK LAB
+     SECTION 4: STRESS TEST (view key and hash stay "risk")
      Monte Carlo plus deterministic what-if comparisons.
      ============================================================ -->
 <section id="risk" class="adv-only view" data-view="risk">
-    <h2 class="section-title">Risk Lab</h2>
+    <h2 class="section-title">Stress Test</h2>
     <p class="section-sub">Deterministic paths are tidy. Real markets are not. Stress the plan here.</p>
 
     <div class="verdict-strip adv-only" data-verdict role="status" aria-label="Plan verdict">
@@ -1379,6 +1401,9 @@
                 <tbody></tbody>
             </table>
         </div>
+    </div>
+    <div class="nextrow no-print">
+        <button type="button" class="btn primary" data-target="strategy">Next: why this fund?</button>
     </div>
 </section>
 
@@ -1447,6 +1472,9 @@
             <p class="fund-data-line" id="fundDataLine"></p>
             <p style="font-size:0.8rem;">Long-run return is each provider's published average annual total return (NAV): 10 years to Sep 30, 2026 for VOO, VTI, and QQQ; since inception (Oct 2011) for SCHD, which has only existed since 2011. Past performance is not a promise of future results. Education only, not personalized investment advice.</p>
         </div>
+    </div>
+    <div class="nextrow no-print">
+        <button type="button" class="btn primary" data-target="details">Next: show me the working.</button>
     </div>
 </section>
 
@@ -2463,8 +2491,8 @@ function bindPayGuide() {
 }
 
 
-/* ---------- Simple view answers ----------
-   Renders the three Your answers cards from the same values updateAll
+/* ---------- Simple view answers (the Your Plan view) ----------
+   Renders the three Your Plan cards from the same values updateAll
    already computed for the Advanced view: the target portfolio, the
    goal solver's required saving, the Moderate path's reach age, and
    the income simulator result. No math is forked here; this function
@@ -3325,12 +3353,12 @@ function updateAll() {
 
 /* ---------- Plan verdict strip (preview build, 2026-12-12) ----------
    One compact status line repeated at the top of Outlook, Income,
-   and Risk Lab. Every figure comes from the bundle updateAll already
+   and Stress Test. Every figure comes from the bundle updateAll already
    computed: funded or not and the funded-through age from the income
    simulator, target coverage from the Moderate accumulation, the
    saving gap or cushion from the required-saving solver, and the
    Monte Carlo success text (marked stale after any input change,
-   matching the note in the Risk Lab itself). */
+   matching the note in the Stress Test itself). */
 function renderVerdict(inp, coverage, required, income) {
     const strips = document.querySelectorAll('[data-verdict]');
     if (!strips.length) return;
@@ -4328,13 +4356,13 @@ init();
 </div><!-- /.shell-main -->
 
 <nav id="dock" aria-label="Sections">
-    <button type="button" class="dockbtn simple-only" data-target="answers">Answers</button>
     <button type="button" class="dockbtn" data-target="plan">Plan</button>
     <button type="button" class="dockbtn" data-target="outlook">Outlook</button>
     <button type="button" class="dockbtn" data-target="income">Income</button>
-    <button type="button" class="dockbtn adv-only" data-target="risk">Risk</button>
+    <button type="button" class="dockbtn adv-only" data-target="risk">Stress</button>
     <button type="button" class="dockbtn adv-only" data-target="strategy">Strategy</button>
     <button type="button" class="dockbtn adv-only" data-target="details">Details</button>
+    <button type="button" class="dockbtn simple-only" data-target="answers">Your Plan</button>
 </nav>
 
 <script>
@@ -4342,10 +4370,21 @@ init();
     // the phone dock swap the seven sections in place, exactly one
     // view visible at a time, no reload. The view key also lands in
     // the URL hash so a shared link can open a section directly. The
-    // available views follow the Simple / Advanced mode: Answers is
-    // Simple only; Risk Lab, Strategy, and Details are Advanced only;
-    // a mode switch that hides the current view moves to the first
-    // available one. Switching views fires a window resize so the
+    // available views follow the Simple / Advanced mode: Your Plan
+    // (key "answers") is Simple only; Stress Test (key "risk"),
+    // Strategy, and Details are Advanced only; a mode switch that
+    // hides the current view moves to the first available one. Nav
+    // order and the landing view follow the tab-flow evaluation
+    // Brandon adopted 2026-12-12: Plan leads the nav and is where a
+    // fresh load lands in BOTH modes; Simple then walks Outlook and
+    // Income and closes on Your Plan, the takeaway; Advanced walks
+    // Outlook, Income, Stress Test, Strategy, Details. The renames
+    // are copy only: the view keys and URL hashes stay "answers"
+    // and "risk", so old links keep working. The fallback
+    // preference below is an explicit list in that nav order, NOT
+    // section DOM order, so the sections themselves (and the printed
+    // report's section order) stay exactly where they have always
+    // been. Switching views fires a window resize so the
     // charts re-render at full width in the newly shown view (they
     // skip rendering while hidden). If this script never runs, the
     // guard below removes the .shell class and every section shows.
@@ -4365,10 +4404,17 @@ init();
             }
             return false;
         }
+        // Landing and mode-switch fallback preference, in nav order
+        // (2026-12-12 adopted flow): Plan first in both modes, then
+        // the walk in order, with Your Plan ("answers") last because
+        // it is the Simple-only closer. Deliberately an explicit
+        // list rather than section DOM order, so moving the lead
+        // view never moves a section on the page or in the printed
+        // report.
+        var preference = ['plan', 'outlook', 'income', 'risk', 'strategy', 'details', 'answers'];
         function firstAvailable() {
-            for (var i = 0; i < views.length; i++) {
-                var key = views[i].getAttribute('data-view');
-                if (available(key)) return key;
+            for (var i = 0; i < preference.length; i++) {
+                if (available(preference[i])) return preference[i];
             }
             return views[0].getAttribute('data-view');
         }
