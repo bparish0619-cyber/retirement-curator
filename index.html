@@ -15,7 +15,7 @@
             --bg-color: #f4f3ec;
             --card-bg: #fffdf9;
             --text-main: #1e293b;
-            --text-muted: #64748b;
+            --text-muted: #5f7086; /* v4 (2026-11-27): darkened one step from #64748b, which sat at ~4.25:1 on paper; this clears AA for the small muted labels */
             --border: #d5d2c2;
             --primary: #9a7208;
             --primary-hover: #7c5c06;
@@ -85,14 +85,6 @@
             max-width: 1200px; margin-left: auto; margin-right: auto;
         }
         .header-content h1 { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.025em; line-height: 1.2; font-family: Georgia, 'Times New Roman', serif; }
-        .header-controls { display: flex; gap: 10px; flex-wrap: wrap; }
-        button.icon-btn {
-            cursor: pointer; width: 44px; height: 44px; border-radius: 12px;
-            border: 1px solid var(--border); background: var(--card-bg); color: var(--text-main);
-            display: flex; align-items: center; justify-content: center; font-size: 1.2rem; transition: var(--dur-small) var(--ease-out-strong); flex-shrink: 0;
-        }
-        button.icon-btn:hover { background: var(--border); }
-        button.primary-icon { background: var(--primary); color: white; border: none; }
         @media (min-width: 768px) {
             header { flex-direction: row; justify-content: space-between; align-items: center; }
         }
@@ -252,6 +244,26 @@
             margin-top: 12px; font-weight: 700; line-height: 1.5;
         }
         .simple-note { color: var(--text-muted); font-size: 0.88rem; line-height: 1.5; margin-top: 10px; }
+        .answer-why { margin-top: 8px; font-size: 0.85rem; }
+
+        /* --- Simple view: "Your plan, in full" layer (preview build, 2026-12-12) --- */
+        .simple-full { margin-top: 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--card-bg); padding: 16px; }
+        .simple-full-title { font-size: 1.05rem; margin-bottom: 4px; }
+        .simple-full-block { margin-top: 14px; }
+        .simple-full-block h4 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 8px; }
+        .simple-full-block p { color: var(--text-muted); font-size: 0.92rem; line-height: 1.5; }
+        .simple-tax-list { color: var(--text-muted); font-size: 0.92rem; line-height: 1.5; padding-left: 18px; margin-top: 6px; }
+        .simple-tax-list li { margin-bottom: 4px; }
+        #simpleTimelineMore { margin-top: 10px; }
+        .fund-data-line { color: var(--text-muted); font-size: 0.8rem; margin-top: 10px; }
+
+        /* --- Value settle pulse (preview build, 2026-12-12): opacity only,
+           under 300ms, no layout shift, off under reduced motion. --- */
+        .fx-settle { animation: rc-settle 220ms var(--ease-out-strong); }
+        @keyframes rc-settle { from { opacity: 0.3; } to { opacity: 1; } }
+        @media (prefers-reduced-motion: reduce) {
+            .fx-settle { animation: none; }
+        }
         @media screen and (min-width: 900px) {
             body[data-mode="simple"] #spendingCard { grid-column: span 2; }
         }
@@ -276,6 +288,42 @@
         .stat-box.purple { border-left: 3px solid var(--accent-purple); }
         .stat-box.orange { border-left: 3px solid var(--accent-orange); }
         @media (min-width: 600px) { .stats-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } }
+
+        /* --- Plan verdict strip (preview build, 2026-12-12) ---
+           One compact status line repeated at the top of Outlook,
+           Income, and Risk Lab, driven by the same engine outputs.
+           Advanced only, so the documented Simple view composition
+           stays untouched; hidden in print, where the report summary
+           already carries these figures. */
+        .verdict-strip {
+            display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: baseline;
+            background: var(--card-bg); border: 1px solid var(--border);
+            border-left: 4px solid var(--accent-green); border-radius: 12px;
+            padding: 10px 14px; margin-bottom: 16px; font-size: 0.9rem;
+        }
+        .verdict-strip.verdict-warn { border-left-color: #dc2626; }
+        [data-theme="dark"] .verdict-strip.verdict-warn { border-left-color: #f87171; }
+        .verdict-item { display: inline-flex; gap: 7px; align-items: baseline; min-width: 0; }
+        .verdict-label { color: var(--text-muted); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
+        .verdict-value { font-weight: 800; overflow-wrap: anywhere; }
+        @media print { .verdict-strip, #scenarioCard { display: none !important; } }
+
+        /* --- Saved scenarios (preview build, 2026-12-12) --- */
+        .scenario-save-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+        .scenario-save-row input[type="text"] {
+            flex: 1 1 260px; min-height: 44px; padding: 10px; border-radius: 12px;
+            border: 1px solid var(--border); background: var(--bg-color);
+            color: var(--text-main); font-size: 1rem;
+        }
+        .scenario-save-row input[type="text"]:focus { outline: 2px solid var(--primary); border-color: transparent; }
+        .scenario-status { font-size: 0.82rem; color: var(--text-muted); min-height: 1.2em; margin-bottom: 8px; }
+        .scenario-row {
+            display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+            padding: 9px 0; border-top: 1px solid var(--border);
+        }
+        .scenario-name { font-weight: 700; flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+        .scenario-row label { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--text-muted); cursor: pointer; min-height: 38px; }
+        .scenario-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary); }
 
         /* --- Charts --- */
         .chart-wrapper { height: 300px; width: 100%; position: relative; margin-top: 14px; border: 1px solid var(--border); border-radius: 12px; padding: 10px 5px 25px 35px; background: var(--bg-color); overflow: hidden; }
@@ -396,9 +444,280 @@
         .nb-footer { text-align: center; padding: 28px 16px 36px; color: var(--text-muted); font-size: 0.85rem; max-width: 1200px; margin: 0 auto; }
         .nb-footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
         .nb-footer .nb-footer-sub { margin-top: 6px; }
+        .footer-utils { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px; }
+
+        /* ============================================================
+           SYLVA SHELL (added 2026-11-21 at Brandon's direction)
+           The seven sections are views that swap in place inside one
+           app shell: a folding glass sidebar on desktop, a floating
+           glass dock on phone. Glass is chrome only (sidebar, dock),
+           at the tuned Sylva values: tint about 60 percent of the
+           surface color, blur 20px, saturate 160 percent, a specular
+           inset top highlight, and a solid fallback when backdrop
+           blur is missing. This page keeps its light and dark themes:
+           the glass derives from the theme's card surface in light
+           and from the DNA panel #1c1f27 in dark. Data surfaces (the
+           cards) stay solid, exactly as before. Shell markup, styles,
+           and script live outside the sections; the calculator script
+           is untouched. Without JavaScript the .shell class is never
+           added and every section simply shows, one column as before.
+           ============================================================ */
+        #sidebar, #dock { display: none; }
+        .side-brand { font-family: Georgia, 'Times New Roman', serif; font-size: 1.12rem; font-weight: 700; color: var(--text-main); padding: 2px 6px 0; line-height: 1.25; }
+        .side-brand .nb-eyebrow { margin-bottom: 2px; }
+        .side-brand .ns { display: none; }
+        .side-nav { display: flex; flex-direction: column; }
+        .navbtn {
+            display: block; width: 100%; min-height: 44px; min-width: 0;
+            padding: 10px 12px; margin: 0 0 6px; text-align: left; cursor: pointer;
+            font-family: inherit; font-size: 0.95rem; font-weight: 700; color: var(--text-muted);
+            background: transparent; border: 1px solid transparent; border-radius: 12px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            transition: background var(--dur-small) ease, color var(--dur-small) ease;
+        }
+        .navbtn:hover { color: var(--primary); background: rgba(201, 162, 39, 0.10); }
+        .navbtn.active { background: linear-gradient(92deg, #c9a227, #e8b33c); color: #14161c; border-color: transparent; }
+        .navbtn .ns { display: none; }
+        .foldbtn {
+            margin-top: auto; align-self: flex-end; width: 44px; height: 44px;
+            cursor: pointer; font-size: 1.35rem; line-height: 1; color: var(--text-muted);
+            background: transparent; border: 1px solid var(--border); border-radius: 12px;
+        }
+        .foldbtn:hover { color: var(--primary); background: rgba(201, 162, 39, 0.10); }
+        @media screen {
+            body.shell section.view { display: none; }
+            body.shell section.view.active { display: block; animation: rc-viewin var(--dur-menu) var(--ease-out-strong); }
+            /* Mode gating outranks the shell: a view the current mode
+               hides (adv-only in Simple, simple-only in Advanced) can
+               never be shown by the shell. The :not(.active) rule above
+               it carries !important so Simple's answers section still
+               hides when another view is active. */
+            body.shell section.view:not(.active) { display: none !important; }
+        }
+        @keyframes rc-viewin { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+        @media (min-width: 900px) {
+            body.shell #sidebar {
+                display: flex; flex-direction: column; gap: 14px;
+                position: fixed; top: 0; left: 0; bottom: 0; width: 236px; z-index: 60;
+                padding: 20px 14px calc(16px + env(safe-area-inset-bottom));
+                background: linear-gradient(165deg, rgba(255, 253, 249, 0.66), rgba(244, 243, 236, 0.58));
+                border-right: 1px solid var(--border);
+                backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%);
+                box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 18px 0 44px rgba(20, 22, 28, 0.14);
+            }
+            [data-theme="dark"] body.shell #sidebar {
+                background: linear-gradient(165deg, rgba(28, 31, 39, 0.66), rgba(20, 22, 28, 0.60));
+                box-shadow: inset 0 1px 0 rgba(236, 233, 223, 0.14), 18px 0 44px rgba(0, 0, 0, 0.35);
+            }
+            body.shell .shell-main { margin-left: 236px; transition: margin-left var(--dur-menu) var(--ease-out-strong); }
+            body.shell.nav-folded #sidebar { width: 68px; padding-left: 8px; padding-right: 8px; }
+            body.shell.nav-folded .shell-main { margin-left: 68px; }
+            body.shell.nav-folded .side-brand { text-align: center; }
+            body.shell.nav-folded .side-brand .nl, body.shell.nav-folded .side-brand .nb-eyebrow { display: none; }
+            body.shell.nav-folded .side-brand .ns { display: inline; font-size: 0.72rem; }
+            body.shell.nav-folded .navbtn { text-align: center; padding: 10px 4px; }
+            body.shell.nav-folded .navbtn .nl { display: none; }
+            body.shell.nav-folded .navbtn .ns { display: inline; font-size: 0.72rem; }
+            body.shell.nav-folded .foldbtn { align-self: center; }
+        }
+        @media (max-width: 899px) {
+            body.shell #dock {
+                display: flex; gap: 4px;
+                position: fixed; z-index: 60;
+                left: 4px; right: 4px; bottom: calc(4px + env(safe-area-inset-bottom));
+                padding: 6px;
+                background: linear-gradient(165deg, rgba(255, 253, 249, 0.66), rgba(244, 243, 236, 0.60));
+                border: 1px solid var(--border); border-radius: 18px;
+                backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%);
+                box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 14px 34px rgba(20, 22, 28, 0.22);
+            }
+            [data-theme="dark"] body.shell #dock {
+                background: linear-gradient(165deg, rgba(28, 31, 39, 0.66), rgba(20, 22, 28, 0.62));
+                box-shadow: inset 0 1px 0 rgba(236, 233, 223, 0.14), 0 14px 34px rgba(0, 0, 0, 0.45);
+            }
+            body.shell .shell-main { padding-bottom: 118px; }
+        }
+        .dockbtn {
+            flex: 1 1 0; min-width: 0; min-height: 48px; padding: 6px 2px; cursor: pointer;
+            font-family: inherit; font-size: 11px; font-weight: 700; color: var(--text-muted);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
+            background: transparent; border: 1px solid transparent; border-radius: 12px;
+            transition: background var(--dur-small) ease, color var(--dur-small) ease;
+        }
+        .dockbtn:hover { color: var(--primary); }
+        .dockbtn.active { background: linear-gradient(92deg, #c9a227, #e8b33c); color: #14161c; }
+        @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+            body.shell #sidebar, body.shell #dock { background: var(--card-bg); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            body.shell section.view.active { animation: none; }
+            .navbtn, .dockbtn, body.shell .shell-main { transition: none; }
+        }
+        @media print {
+            #sidebar, #dock { display: none !important; }
+            body.shell .shell-main { margin-left: 0 !important; padding-bottom: 0 !important; }
+            body.shell section.view { display: block !important; }
+        }
+    </style>
+    <style>
+        /* ============================================================
+           HUB V4 TREATMENT (added 2026-11-27 at Brandon's direction)
+           The Northbrand hub v4 material and motion language, adapted
+           to this page's own tokens: an ambient gold light field behind
+           the page, liquid glass on the header and every panel, blur
+           reveals, a scroll-progress hairline, and themed browser
+           surfaces. Presentation only: no input, default, calculation,
+           or output is touched, and print keeps the solid report look.
+           ============================================================ */
+        :root {
+            --glass-fill: color-mix(in srgb, var(--card-bg) 76%, transparent);
+            --glass-fill-soft: color-mix(in srgb, var(--milestone-bg) 78%, transparent);
+            --glass-edge: color-mix(in srgb, var(--primary) 30%, var(--border));
+            --glass-spec: rgba(255, 255, 255, 0.65);
+            --glass-shadow: 0 18px 44px rgba(20, 22, 28, 0.10);
+            --pool: rgba(154, 114, 8, 0.10);
+        }
+        [data-theme="dark"] {
+            --glass-fill: color-mix(in srgb, var(--card-bg) 68%, transparent);
+            --glass-fill-soft: color-mix(in srgb, var(--milestone-bg) 72%, transparent);
+            --glass-spec: rgba(236, 233, 223, 0.13);
+            --glass-shadow: 0 18px 44px rgba(0, 0, 0, 0.38);
+            --pool: rgba(232, 179, 60, 0.10);
+        }
+
+        /* Ambient backdrop: two blurred gold blooms drifting on long
+           loops behind everything, so the glass has something real to
+           blur. Softer in the light theme. */
+        .rc-ambient { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+        .rc-ambient::before, .rc-ambient::after {
+            content: ""; position: absolute; width: 72vmax; height: 72vmax; border-radius: 50%;
+            filter: blur(70px); pointer-events: none;
+        }
+        .rc-ambient::before {
+            background: radial-gradient(circle, #c9a227 0%, transparent 62%);
+            top: -28vmax; right: -20vmax; opacity: 0.10;
+            animation: rc-drift-a 46s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
+        }
+        .rc-ambient::after {
+            background: radial-gradient(circle, #9a7208 0%, transparent 60%);
+            bottom: -30vmax; left: -22vmax; opacity: 0.08;
+            animation: rc-drift-b 58s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
+        }
+        [data-theme="dark"] .rc-ambient::before { opacity: 0.16; }
+        [data-theme="dark"] .rc-ambient::after { opacity: 0.12; }
+        @keyframes rc-drift-a { from { transform: translate(0, 0) scale(1); } to { transform: translate(-9vmax, 12vmax) scale(1.14); } }
+        @keyframes rc-drift-b { from { transform: translate(0, 0) scale(1.1); } to { transform: translate(10vmax, -9vmax) scale(0.96); } }
+        .rc-grain {
+            position: fixed; inset: 0; z-index: 80; pointer-events: none; opacity: 0.05; mix-blend-mode: overlay;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+        }
+
+        /* Scroll progress: a gold hairline that fills as you read */
+        .rc-progress {
+            position: fixed; inset: 0 auto auto 0; height: 2px; width: 100%; z-index: 90;
+            background: linear-gradient(90deg, var(--primary), #e8b33c);
+            transform-origin: 0 50%; transform: scaleX(0); pointer-events: none;
+        }
+        @supports (animation-timeline: scroll()) {
+            .rc-progress { animation: rc-progress-fill linear both; animation-timeline: scroll(root); }
+            @keyframes rc-progress-fill { to { transform: scaleX(1); } }
+        }
+
+        /* Liquid glass: header and every panel surface. The tint derives
+           from the theme's own card surface; the edge is gold-tinted; a
+           specular line sits at the top; the pointer light pool rides
+           on --mx / --my (set by the v4 script, pointer-fine only). */
+        header, .card, .answer-card, .stat-box, .breakdown-box {
+            background-image: radial-gradient(440px circle at var(--mx, 50%) var(--my, -40%), var(--pool), transparent 65%);
+            backdrop-filter: blur(22px) saturate(1.45);
+            -webkit-backdrop-filter: blur(22px) saturate(1.45);
+        }
+        header {
+            background-color: var(--glass-fill);
+            border: 1px solid var(--glass-edge); border-radius: 16px;
+            padding: 14px 16px;
+            box-shadow: inset 0 1px 0 var(--glass-spec), var(--glass-shadow);
+        }
+        .card, .answer-card {
+            background-color: var(--glass-fill);
+            border-color: var(--glass-edge);
+            box-shadow: inset 0 1px 0 var(--glass-spec), var(--glass-shadow);
+        }
+        .stat-box {
+            background-color: var(--glass-fill);
+            border-color: var(--glass-edge);
+            box-shadow: inset 0 1px 0 var(--glass-spec);
+        }
+        .breakdown-box {
+            background-color: var(--glass-fill-soft);
+            border-color: var(--glass-edge);
+            box-shadow: inset 0 1px 0 var(--glass-spec);
+        }
+        @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+            header, .card, .answer-card, .stat-box { background-color: var(--card-bg); }
+            .breakdown-box { background-color: var(--milestone-bg); }
+        }
+
+        /* Reveals: content is VISIBLE by default. Only under html.js do
+           panels start hidden; the v4 script's observer reveals them
+           once, with a per-panel stagger capped at 70ms steps. */
+        html.js .rv { opacity: 0; transform: translateY(18px); filter: blur(6px); }
+        html.js .rv.in {
+            opacity: 1; transform: none; filter: blur(0);
+            transition: opacity 640ms var(--ease-out-strong), transform 640ms var(--ease-out-strong), filter 640ms var(--ease-out-strong);
+            transition-delay: calc(var(--i, 0) * 70ms);
+        }
+
+        /* View switches crossfade with a breath of blur (redefines the
+           shell's entrance keyframes; same name, later sheet wins) */
+        @keyframes rc-viewin {
+            from { opacity: 0; transform: translateY(6px); filter: blur(5px); }
+            to { opacity: 1; transform: none; filter: blur(0); }
+        }
+
+        /* Browser surfaces carry the design too */
+        ::selection { background: #c9a227; color: #14161c; }
+        html { scrollbar-width: thin; scrollbar-color: var(--primary) transparent; }
+        ::-webkit-scrollbar { width: 9px; }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 99px; border: 2px solid var(--bg-color); }
+
+        @media (prefers-reduced-motion: reduce) {
+            .rc-ambient::before, .rc-ambient::after { animation: none; }
+            html.js .rv { opacity: 1; transform: none; filter: none; }
+        }
+        @media print {
+            .rc-ambient, .rc-grain, .rc-progress { display: none !important; }
+            html.js .rv { opacity: 1 !important; transform: none !important; filter: none !important; }
+            header, .card, .answer-card, .stat-box, .breakdown-box {
+                background-color: var(--card-bg); backdrop-filter: none; -webkit-backdrop-filter: none;
+                box-shadow: none;
+            }
+        }
     </style>
 </head>
 <body data-mode="simple">
+<div class="rc-ambient" aria-hidden="true"></div>
+<div class="rc-grain" aria-hidden="true"></div>
+<div class="rc-progress" aria-hidden="true"></div>
+<script>document.documentElement.classList.add('js');</script>
+
+<script>document.body.classList.add('shell');</script>
+
+<aside id="sidebar" aria-label="Sections">
+    <div class="side-brand"><div class="nb-eyebrow">Northbrand Collective</div><span class="nl">Retirement Strategy Center</span><span class="ns">Retirement</span></div>
+    <nav class="side-nav">
+        <button type="button" class="navbtn simple-only" data-target="answers"><span class="nl">Your Answers</span><span class="ns">Answers</span></button>
+        <button type="button" class="navbtn" data-target="plan"><span class="nl">Plan</span><span class="ns">Plan</span></button>
+        <button type="button" class="navbtn" data-target="outlook"><span class="nl">Outlook</span><span class="ns">Outlook</span></button>
+        <button type="button" class="navbtn" data-target="income"><span class="nl">Income</span><span class="ns">Income</span></button>
+        <button type="button" class="navbtn adv-only" data-target="risk"><span class="nl">Risk Lab</span><span class="ns">Risk</span></button>
+        <button type="button" class="navbtn adv-only" data-target="strategy"><span class="nl">Strategy</span><span class="ns">Strategy</span></button>
+        <button type="button" class="navbtn adv-only" data-target="details"><span class="nl">Details</span><span class="ns">Details</span></button>
+    </nav>
+    <button type="button" id="foldBtn" class="foldbtn" aria-expanded="true" aria-label="Fold or unfold the sidebar">&#8249;</button>
+</aside>
+
+<div class="shell-main">
 
 <header>
     <div class="header-content">
@@ -406,24 +725,11 @@
         <h1>Retirement Strategy Center</h1>
         <div style="font-size: 0.9rem; color: var(--text-muted);">Plan, test, and understand a retirement built on one broad index fund.</div>
     </div>
-    <div class="header-controls">
-        <button class="icon-btn" onclick="window.print()" title="Print Report" aria-label="Print report">🖨️</button>
-        <button class="icon-btn" onclick="toggleTheme()" id="themeBtn" title="Toggle Theme" aria-label="Toggle theme">🌙</button>
-        <button class="icon-btn primary-icon" onclick="downloadPage()" title="Download Offline Tool" aria-label="Download offline copy">📥</button>
-    </div>
 </header>
 
 <!-- Print only summary header, filled by updateAll() -->
 <div class="print-summary" id="printSummary"></div>
 
-<nav class="secnav" aria-label="Sections">
-    <a href="#plan">Plan</a>
-    <a href="#outlook">Outlook</a>
-    <a href="#income">Income</a>
-    <a href="#risk" class="adv-only">Risk Lab</a>
-    <a href="#strategy" class="adv-only">Strategy</a>
-    <a href="#details" class="adv-only">Details</a>
-</nav>
 <!-- View mode switch: one shared set of inputs, two presentations.
      Simple shows the answers and the few inputs that drive them;
      Advanced shows every assumption, simulation, and table. -->
@@ -443,7 +749,7 @@
      required saving, and the Moderate path's reach age, plus the
      income simulator's funded-through age.
      ============================================================ -->
-<section id="answers" class="simple-only">
+<section id="answers" class="simple-only view" data-view="answers">
     <h2 class="section-title">Your answers</h2>
     <p class="section-sub">The three numbers most people come here for, from the figures in Plan below.</p>
     <div class="answers-grid">
@@ -457,6 +763,7 @@
             <div class="answer-value" id="simpleSaveValue">No new saving required</div>
             <p id="simpleSaveText">Checking your current pace against your number.</p>
             <p id="simpleSavePay"></p>
+            <p class="answer-why" id="simpleSaveWhy"></p>
             <button class="btn primary" id="simpleUseAmountBtn" type="button">Use this amount</button>
         </div>
         <div class="answer-card">
@@ -467,8 +774,46 @@
     </div>
     <div class="lasting-line" id="simpleLasting">At your planned retirement age, your money is projected to last through your plan-through age.</div>
     <p class="simple-note" id="simpleSpendGuide" style="display:none;"></p>
+
+    <!-- Your plan, in full (preview build, 2026-12-12): the layer under
+         the three answer cards. Saving routing, the dates timeline, the
+         tax picture, and the monthly fund-data freshness entry. Every
+         figure is rendered by renderSimpleFull from the same computed
+         bundle as the cards above; nothing is forked here. -->
+    <div class="simple-full" id="simpleFull">
+        <h3 class="simple-full-title">Your plan, in full</h3>
+        <div class="simple-full-block">
+            <h4>This month</h4>
+            <p id="simpleCoverageLine">Checking the latest fund data.</p>
+            <button class="btn small" id="simpleCoverageMore" type="button" aria-expanded="false" aria-controls="simpleCoveragePoints">What changed</button>
+            <div id="simpleCoveragePoints" hidden>
+                <ul class="simple-tax-list" id="simpleCoverageList"></ul>
+                <p class="fund-data-line" id="simpleCoverageMeta"></p>
+            </div>
+        </div>
+        <div class="simple-full-block">
+            <h4>What the saving looks like</h4>
+            <div class="breakdown-box" id="simpleRouteBox"></div>
+        </div>
+        <div class="simple-full-block">
+            <h4>Dates that matter</h4>
+            <div id="simpleTimeline" class="milestone-container"></div>
+            <div id="simpleTimelineRest" class="milestone-container" style="margin-top:10px;" hidden></div>
+            <button class="btn small" id="simpleTimelineMore" type="button" aria-expanded="false" aria-controls="simpleTimelineRest">Show all dates</button>
+        </div>
+        <div class="simple-full-block">
+            <h4>Taxes, in plain terms</h4>
+            <p id="simpleTaxLine"></p>
+            <ul class="simple-tax-list">
+                <li>Withdrawals from traditional 401(k) and IRA accounts are taxed as income in the year they come out.</li>
+                <li>Qualified withdrawals from Roth accounts are not taxed.</li>
+                <li>Required minimum distributions (RMDs) force money out of traditional accounts from age 73, whether you need it or not.</li>
+            </ul>
+        </div>
+    </div>
+
     <p class="simple-note">These answers use the Moderate return path and the standard assumptions. Advanced lets you test other returns, inflation, market drops, and risk.</p>
-    <p class="simple-note">The investing approach behind this page is one core fund, VOO or VTI, held steadily. The full reasoning lives in Advanced, under Strategy.</p>
+    <p class="simple-note" id="simpleFundNote">The investing approach behind this page is one core fund, VOO or VTI, held steadily. The full reasoning lives in Advanced, under Strategy.</p>
 </section>
 
 <!-- ============================================================
@@ -476,7 +821,7 @@
      Every setting is a number box. Number entry only
      (sliders removed 2026-11-07 at Brandon's direction).
      ============================================================ -->
-<section id="plan">
+<section id="plan" class="view" data-view="plan">
     <h2 class="section-title">Plan</h2>
     <p class="section-sub adv-only">Start with the household facts. You can stop after the first two cards and still get a complete result from Outlook and Income. Every setting is a number box: type the exact figure you want.</p>
     <p class="section-sub simple-only">Your numbers. Four quick things, and everything else is set for you.</p>
@@ -641,6 +986,14 @@
             </div>
 
             <div class="input-group adv-only">
+                <label for="ssStartN">Social Security starts at age</label>
+                <div class="dual">
+                    <span class="numwrap"><input type="number" id="ssStartN" min="50" max="100" step="1" value="65"><span class="unit">yrs</span></span>
+                </div>
+                <p class="help">The age the Social Security amount above begins. Before that age, the full spending need comes out of the portfolio. It starts at the default retirement age, so nothing changes until you set a later start. Enter the monthly amount that matches the age you choose.</p>
+            </div>
+
+            <div class="input-group adv-only">
                 <label for="otherIncN">Other guaranteed income, monthly</label>
                 <div class="dual">
                     <span class="numwrap"><span class="unit">$</span><input type="number" id="otherIncN" min="0" step="50" value="0"></span>
@@ -649,11 +1002,27 @@
             </div>
 
             <div class="input-group adv-only">
+                <label for="otherStartN">Other guaranteed income starts at age</label>
+                <div class="dual">
+                    <span class="numwrap"><input type="number" id="otherStartN" min="50" max="100" step="1" value="65"><span class="unit">yrs</span></span>
+                </div>
+                <p class="help">The age the other income above begins, for a pension or annuity that starts after retirement. It starts at the default retirement age, so nothing changes until you set a later start.</p>
+            </div>
+
+            <div class="input-group adv-only">
                 <label for="wrN">Withdrawal rate for income estimates</label>
                 <div class="dual">
                     <span class="numwrap"><input type="number" id="wrN" min="2" max="8" step="0.1" value="4"><span class="unit">%</span></span>
                 </div>
                 <p class="help">Used for the target portfolio and the monthly income estimates. Higher means more income now and more risk later.</p>
+            </div>
+
+            <div class="input-group adv-only">
+                <label for="taxN">Tax rate on retirement withdrawals</label>
+                <div class="dual">
+                    <span class="numwrap"><input type="number" id="taxN" min="0" max="40" step="0.5" value="0"><span class="unit">%</span></span>
+                </div>
+                <p class="help">One flat rate, applied simply: when it is above zero, the income simulator and Monte Carlo withdraw extra so the after-tax amount still covers the part of spending that guaranteed income does not. Only that portfolio-funded part is grossed up, by 1 divided by (1 minus the rate); guaranteed income itself is not grossed up. Zero counts no tax on withdrawals. No brackets, no state tax, no account types.</p>
             </div>
 
             <div class="input-group">
@@ -686,16 +1055,28 @@
             </div>
 
             <div class="input-group">
+                <label for="fundSel">Core fund for the return scenarios</label>
+                <select id="fundSel">
+                    <option value="core" selected>VOO or VTI (combined history)</option>
+                    <option value="voo">VOO (S&amp;P 500)</option>
+                    <option value="vti">VTI (Total U.S. market)</option>
+                    <option value="qqq">QQQ (Nasdaq-100)</option>
+                    <option value="schd">SCHD (Dividend equity)</option>
+                </select>
+                <p class="help" id="fundSelHelp">The fund sets the three return paths used across this page and the Monte Carlo defaults below, from each fund's published history (Strategy shows the figures and their dates). If you type your own planning return or volatility, those stay yours when the fund changes.</p>
+            </div>
+
+            <div class="input-group">
                 <label for="planRetN">Planning return (Monte Carlo and custom analysis)</label>
                 <div class="dual">
-                    <span class="numwrap"><input type="number" id="planRetN" min="4" max="13" step="0.1" value="8"><span class="unit">%</span></span>
+                    <span class="numwrap"><input type="number" id="planRetN" min="4" max="18" step="0.1" value="8" data-manual="0"><span class="unit">%</span></span>
                 </div>
             </div>
 
             <div class="input-group">
                 <label for="volN">Annual volatility (Monte Carlo)</label>
                 <div class="dual">
-                    <span class="numwrap"><input type="number" id="volN" min="5" max="30" step="0.5" value="15"><span class="unit">%</span></span>
+                    <span class="numwrap"><input type="number" id="volN" min="5" max="30" step="0.5" value="15" data-manual="0"><span class="unit">%</span></span>
                 </div>
                 <p class="help">How widely yearly returns swing around the planning return. Broad U.S. stock funds have historically been near 15 to 20 percent.</p>
             </div>
@@ -725,6 +1106,27 @@
             <p class="card-note">Routing uses the 2027 IRS limits for each person's age: fill workplace plan room first, then IRA room, then taxable brokerage. This household planning view assumes each person has access to a plan, enough compensation in their own name, and a plan that permits catch-ups. The box shows the first year; Details projects the limits by year.</p>
         </div>
     </div>
+
+    <div class="card adv-only" id="scenarioCard">
+        <div class="card-header">Saved scenarios</div>
+        <p class="card-subtitle">Save the plan as it stands under a name, then tick two saved plans to compare their headline figures side by side. Scenarios stay in this browser on this device; nothing is uploaded or shared.</p>
+        <div class="scenario-save-row">
+            <label class="visually-hidden" for="scenarioName">Scenario name</label>
+            <input type="text" id="scenarioName" maxlength="48" placeholder="Scenario name, for example Retire at 62">
+            <button class="btn primary" id="scenarioSaveBtn" type="button">Save current plan</button>
+        </div>
+        <p class="scenario-status" id="scenarioStatus" aria-live="polite"></p>
+        <div id="scenarioList"></div>
+        <div id="scenarioCompareWrap" hidden>
+            <div class="table-container" style="max-height:none;">
+                <table id="scenarioCompareTable">
+                    <thead><tr><th>Headline</th><th id="compareHeadA">First plan</th><th id="compareHeadB">Second plan</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <p class="card-note">Coverage uses each plan's Moderate path. Funded-through age and ending balance use the income scenario saved with each plan. Comparing runs both plans through the same engine, then restores the plan you were editing.</p>
+        </div>
+    </div>
 </section>
 
 <!-- ============================================================
@@ -732,9 +1134,17 @@
      Deterministic accumulation at 7 / 10 / 12.9 percent, shown in
      nominal dollars and in today's dollars, plus goal tools.
      ============================================================ -->
-<section id="outlook">
+<section id="outlook" class="view" data-view="outlook">
     <h2 class="section-title">Outlook</h2>
     <p class="section-sub">What the saving plan builds by retirement under three return paths, and whether it covers the target.</p>
+
+    <div class="verdict-strip adv-only" data-verdict role="status" aria-label="Plan verdict">
+        <span class="verdict-item"><span class="verdict-label">Plan</span><span class="verdict-value" data-verdict-funded>Checking</span></span>
+        <span class="verdict-item"><span class="verdict-label">Target coverage</span><span class="verdict-value" data-verdict-coverage>Checking</span></span>
+        <span class="verdict-item"><span class="verdict-label">Saving</span><span class="verdict-value" data-verdict-saving>Checking</span></span>
+        <span class="verdict-item"><span class="verdict-label">Funded through</span><span class="verdict-value" data-verdict-through>Checking</span></span>
+        <span class="verdict-item"><span class="verdict-label">Monte Carlo</span><span class="verdict-value" data-verdict-mc>Not run yet</span></span>
+    </div>
 
     <div class="stats-grid">
         <div class="stat-box highlight">
@@ -766,19 +1176,19 @@
 
     <div class="stats-grid">
         <div class="stat-box orange">
-            <h4>Conservative (7%)</h4>
+            <h4 id="scenLabelCon">Conservative (7%)</h4>
             <div class="value" id="resCon">$2.1M</div>
             <div class="sub-value" id="incCon">$7k/mo</div>
             <div class="sub-value" id="realCon">Today's dollars: $0</div>
         </div>
         <div class="stat-box green">
-            <h4>Moderate (10%)</h4>
+            <h4 id="scenLabelMod">Moderate (10%)</h4>
             <div class="value" id="resMod">$3.5M</div>
             <div class="sub-value" id="incMod">$11k/mo</div>
             <div class="sub-value" id="realMod">Today's dollars: $0</div>
         </div>
         <div class="stat-box purple">
-            <h4>Historical (12.9%)</h4>
+            <h4 id="scenLabelHist">Historical (12.9%)</h4>
             <div class="value" id="resHist">$6.2M</div>
             <div class="sub-value" id="incHist">$20k/mo</div>
             <div class="sub-value" id="realHist">Today's dollars: $0</div>
@@ -843,9 +1253,17 @@
      Retirement income and longevity simulator. The full cash
      flow table lives in Details so this section stays readable.
      ============================================================ -->
-<section id="income">
+<section id="income" class="view" data-view="income">
     <h2 class="section-title">Income</h2>
     <p class="section-sub">Retirement itself: spending, guaranteed income, and how long the portfolio lasts.</p>
+
+    <div class="verdict-strip adv-only" data-verdict role="status" aria-label="Plan verdict">
+        <span class="verdict-item"><span class="verdict-label">Plan</span><span class="verdict-value" data-verdict-funded>Checking</span></span>
+        <span class="verdict-item"><span class="verdict-label">Target coverage</span><span class="verdict-value" data-verdict-coverage>Checking</span></span>
+        <span class="verdict-item"><span class="verdict-label">Saving</span><span class="verdict-value" data-verdict-saving>Checking</span></span>
+        <span class="verdict-item"><span class="verdict-label">Funded through</span><span class="verdict-value" data-verdict-through>Checking</span></span>
+        <span class="verdict-item"><span class="verdict-label">Monte Carlo</span><span class="verdict-value" data-verdict-mc>Not run yet</span></span>
+    </div>
 
     <div class="card">
         <div class="card-header">Income and longevity simulator</div>
@@ -910,9 +1328,17 @@
      SECTION 4: RISK LAB
      Monte Carlo plus deterministic what-if comparisons.
      ============================================================ -->
-<section id="risk" class="adv-only">
+<section id="risk" class="adv-only view" data-view="risk">
     <h2 class="section-title">Risk Lab</h2>
     <p class="section-sub">Deterministic paths are tidy. Real markets are not. Stress the plan here.</p>
+
+    <div class="verdict-strip adv-only" data-verdict role="status" aria-label="Plan verdict">
+        <span class="verdict-item"><span class="verdict-label">Plan</span><span class="verdict-value" data-verdict-funded>Checking</span></span>
+        <span class="verdict-item"><span class="verdict-label">Target coverage</span><span class="verdict-value" data-verdict-coverage>Checking</span></span>
+        <span class="verdict-item"><span class="verdict-label">Saving</span><span class="verdict-value" data-verdict-saving>Checking</span></span>
+        <span class="verdict-item"><span class="verdict-label">Funded through</span><span class="verdict-value" data-verdict-through>Checking</span></span>
+        <span class="verdict-item"><span class="verdict-label">Monte Carlo</span><span class="verdict-value" data-verdict-mc>Not run yet</span></span>
+    </div>
 
     <div class="card">
         <div class="card-header">Monte Carlo simulation</div>
@@ -946,7 +1372,7 @@
 
     <div class="card">
         <div class="card-header">What-if scenarios</div>
-        <p class="table-explainer">Each case changes one thing from your current plan and reruns the income simulator. The baseline uses your selected income scenario and your market drop setting.</p>
+        <p class="table-explainer">Each case changes one thing from your current plan and reruns the income simulator. The baseline uses your selected income scenario and your market drop setting. The first year crash and slow start cases change only the order the returns arrive in: they are teaching stresses for sequence risk, not forecasts.</p>
         <div class="table-container" style="max-height:none;">
             <table id="whatifTable">
                 <thead><tr><th>Case</th><th>Result</th><th>Ending balance</th><th>Change vs baseline</th></tr></thead>
@@ -961,7 +1387,7 @@
      The VOO versus VTI conclusion, condensed. The tools above
      are the focus now; this section states the strategy plainly.
      ============================================================ -->
-<section id="strategy" class="adv-only">
+<section id="strategy" class="adv-only view" data-view="strategy">
     <h2 class="section-title">Strategy</h2>
     <p class="section-sub">The fund decision behind every simulation on this page.</p>
 
@@ -982,8 +1408,44 @@
             <p><strong>Pick VOO</strong> if you want the large, profitable core of the U.S. market and nothing else. <strong>Pick VTI</strong> if owning everything, including small caps, helps you stay the course. Fees and tax efficiency are essentially the same; staying invested matters more than the choice between them.</p>
             <h4>The one exception: tax-loss harvesting</h4>
             <p>In a taxable brokerage account, the pair becomes useful. The funds track different indexes (S&amp;P 500 versus CRSP US Total Market) while behaving very similarly, so if one drops you can sell it to realize a tax loss and immediately buy the other to stay invested. Most interpretations treat them as not substantially identical for the wash sale rule. That is a tax tool, not a diversification strategy.</p>
+            <h4>Dividends are part of the return, not a second income</h4>
+            <p>Both funds pay dividends, and those dividends are already inside the annual returns used across this page. The income figures here are total-return withdrawals: each year the plan takes its net need from the portfolio, spending the dividend first and selling a little if needed. A dividends-only rule, never touching principal, is a stricter plan than the one modeled here; it leaves more behind at the end and needs a larger portfolio to support the same spending.</p>
             <p><strong>Routing reminder:</strong> whichever fund you pick, new money still follows the routing in Plan: 401(k) room first, then IRAs, then taxable brokerage.</p>
             <p style="font-size:0.8rem;">Open an account: <a href="https://investor.vanguard.com/home" target="_blank" rel="noopener noreferrer">Vanguard</a> · <a href="https://www.fidelity.com/open-account/overview" target="_blank" rel="noopener noreferrer">Fidelity</a>. Education only, not personalized investment advice.</p>
+        </div>
+    </div>
+
+    <!-- Monthly coverage card (preview build, 2026-12-12): filled from
+         the coverage object in FUNDDATA, or from the monthly data feed
+         when it answers. Never renders empty: the embedded copy carries
+         the same object with its date. -->
+    <div class="card">
+        <div class="card-header">This month</div>
+        <div class="strategy-body">
+            <p><strong id="coverageHeadline">Checking the latest fund data.</strong></p>
+            <ul class="simple-tax-list" id="coverageList"></ul>
+            <p class="fund-data-line" id="coverageMeta"></p>
+        </div>
+    </div>
+
+    <!-- Other funds people ask about (preview build, 2026-12-12):
+         QQQ and SCHD, honestly. The table is rendered from FUNDDATA so
+         the monthly feed can refresh the figures; the prose states the
+         character and why neither displaces the one-core-fund default. -->
+    <div class="card">
+        <div class="card-header">Other funds people ask about</div>
+        <div class="strategy-body">
+            <p><strong>QQQ (Invesco QQQ Trust)</strong> holds the Nasdaq-100: roughly 100 of the largest non-financial companies listed on Nasdaq. Technology was about 68 percent of the fund at Sep 30, 2026 (Invesco), and the top ten holdings are close to half of it. That concentration is the character: the strongest long run of the four funds here, and the roughest ride, including a 32.5 percent fall in calendar 2022. It is a bet on one corner of the market, not a broader one.</p>
+            <p><strong>SCHD (Schwab U.S. Dividend Equity ETF)</strong> holds about 100 U.S. companies picked for dividend strength: at least ten straight years of payments, screened for cash flow, return on equity, yield, and dividend growth. Its yield is roughly triple the broad funds', and that is exactly the trap to see clearly: dividends are part of total return, not income on top of it, and in a taxable account a higher yield means more dividends taxed every year, a steady drag the broad funds mostly avoid. Its long run has also trailed the total market.</p>
+            <p><strong>Why neither displaces the default.</strong> The plan on this page asks one fund to be the whole portfolio for decades. QQQ narrows that bet to large Nasdaq growth names; SCHD narrows it to dividend payers and adds annual tax drag in a taxable account. Either can be a deliberate tilt. Neither is a broader or cheaper core than VOO or VTI, so the default stands: one broad fund, held steadily. If you want to test one anyway, the core fund selector in Plan (Assumptions and risk) reruns every path, what-if, and Monte Carlo on that fund's own history.</p>
+            <div class="table-container" style="max-height:none;">
+                <table class="mini-table" id="fundTable">
+                    <thead><tr><th>Fund</th><th>Expense ratio</th><th>SEC yield</th><th>Long-run return</th><th>Volatility (3-yr std dev)</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <p class="fund-data-line" id="fundDataLine"></p>
+            <p style="font-size:0.8rem;">Long-run return is each provider's published average annual total return (NAV): 10 years to Sep 30, 2026 for VOO, VTI, and QQQ; since inception (Oct 2011) for SCHD, which has only existed since 2011. Past performance is not a promise of future results. Education only, not personalized investment advice.</p>
         </div>
     </div>
 </section>
@@ -992,7 +1454,7 @@
      SECTION 6: DETAILS
      Year by year tables, milestones, and the method notes.
      ============================================================ -->
-<section id="details" class="adv-only">
+<section id="details" class="adv-only view" data-view="details">
     <h2 class="section-title">Details</h2>
     <p class="section-sub">The numbers behind the charts, and exactly how this page calculates.</p>
 
@@ -1009,7 +1471,7 @@
             <p class="table-explainer">Projected end of year balance for each return path. The smaller line under each amount is the monthly income at your withdrawal rate (<strong><span id="swrLabel">4%</span></strong>) from that balance.</p>
             <div class="table-container">
                 <table id="projTable">
-                    <thead><tr><th>Year</th><th>Age</th><th>Total invested</th><th>Conservative (7%)</th><th>Moderate (10%)</th><th>Historical (12.9%)</th></tr></thead>
+                    <thead><tr><th>Year</th><th>Age</th><th>Total invested</th><th id="projLabelCon">Conservative (7%)</th><th id="projLabelMod">Moderate (10%)</th><th id="projLabelHist">Historical (12.9%)</th></tr></thead>
                     <tbody></tbody>
                 </table>
             </div>
@@ -1043,7 +1505,8 @@
             <div class="method-body">
                 <h4>Return scenarios</h4>
                 <ul>
-                    <li>Conservative 7%, Moderate 10%, and Historical 12.9% are fixed annual return assumptions for the deterministic paths. The 12.9% figure is a historical scenario carried from earlier versions of this tool; it is not a prediction, and no one can promise VOO or VTI will earn it again.</li>
+                    <li id="methodRatesLine">Conservative 7%, Moderate 10%, and Historical 12.9% are fixed annual return assumptions for the deterministic paths. The 12.9% figure is a historical scenario carried from earlier versions of this tool; it is not a prediction, and no one can promise VOO or VTI will earn it again.</li>
+                    <li id="methodFundData">Fund data as of the embedded copy in this page.</li>
                     <li>The accumulation engine invests contributions monthly and compounds monthly at the scenario rate divided by 12, depositing each month's contribution before that month's growth, matching the original tool.</li>
                     <li>Annual contributions grow each year by your contribution increase setting (0% keeps the original flat pattern).</li>
                 </ul>
@@ -1069,6 +1532,8 @@
                 <h4>Retirement withdrawals</h4>
                 <ul>
                     <li>Each retirement year: net withdrawal equals that year's spending minus guaranteed income (Social Security plus other guaranteed income). The net amount leaves at the start of the year, then the remainder grows at the scenario return for the year. If guaranteed income exceeds spending, the surplus is added to the portfolio at the start of the year instead.</li>
+                    <li>Guaranteed income timing: each income counts only from its start age in the spending and income card. Before a start age, that income is zero and the full spending need comes out of the portfolio. Both start ages begin at the default retirement age, which keeps the original timing. The amounts do not change with the start age here; enter the monthly amount that matches the age you choose.</li>
+                    <li>Withdrawal tax, when set above zero in Plan: only the portfolio-funded part of each year's net need is grossed up, by 1 divided by (1 minus the rate), so the after-tax withdrawal still covers the need. Guaranteed income is not grossed up, which is a simplification: in real life some guaranteed income is taxed too. The Monte Carlo retirement years apply the same gross-up. Nothing else about taxes is modeled: no brackets, no capital gains treatment, no state tax, no difference between traditional and Roth accounts.</li>
                     <li>The market drop setting is applied once, before the first retirement year. A portfolio that cannot cover a year's net withdrawal is marked depleted at that age.</li>
                 </ul>
                 <h4>Spend-down goal</h4>
@@ -1084,7 +1549,7 @@
                 </ul>
                 <h4>What is not modeled</h4>
                 <ul>
-                    <li>Taxes on withdrawals or gains, fees beyond the funds' own expense ratios, Social Security claiming age adjustments, healthcare shocks, long term care, irregular large expenses, pensions that do not keep up with inflation, and changing your plan mid-course. If those matter to your household, enter their cost in spending or guaranteed income, or talk with a qualified professional.</li>
+                    <li>Taxes beyond the single flat withdrawal rate in Plan (no brackets, capital gains tiers, or state tax), fees beyond the funds' own expense ratios, how a Social Security claiming age would change the monthly amount, healthcare shocks, long term care, irregular large expenses, pensions that do not keep up with inflation, and changing your plan mid-course. If those matter to your household, enter their cost in spending or guaranteed income, or talk with a qualified professional.</li>
                 </ul>
             </div>
         </div>
@@ -1109,16 +1574,133 @@
    ============================================================ */
 
 /* ---------- 1. MODEL CONSTANTS: changeable values live here ---------- */
+/* ================================================================
+   FUNDDATA / LIMITS: the single reference-data block (preview
+   build, 2026-12-12). Every fund figure and IRS limit the page
+   uses lives here and nowhere else. This block is the future feed
+   target: a monthly data feed (the retirement-curator-data
+   endpoint) serves this same shape as JSON, the page validates it
+   and swaps it in, and any failure falls back silently to this
+   embedded copy, so the page and its offline downloads always work
+   with no connection. Reference data flows down only; visitor plan
+   inputs never leave the browser.
+
+   Scenario construction, the same for every fund: Historical is
+   the provider's published long-run average annual total return;
+   Moderate is Historical minus 5 points; Conservative is Moderate
+   minus 3 points, mirroring the spacing of the combined VOO/VTI
+   set this page has always used. The Monte Carlo planning return
+   default is Moderate minus 2 points; the volatility default is
+   the fund's published 3-year standard deviation, rounded to the
+   field's half-point step. Figures verified Dec 12, 2026 from the
+   providers' own fact sheets, all as of Sep 30, 2026 unless a
+   field carries its own date. CHANGE-ME: to update a figure by
+   hand, edit it here (and in the feed's stored copy); every table,
+   label, and path rebuilds from this block.
+   ================================================================ */
+const FUNDDATA = {
+    // Date the underlying provider figures were published (fact sheets).
+    asOf: '2026-09-30',
+    // Date this embedded dataset was assembled and verified.
+    generatedAt: '2026-12-12',
+    fromFeed: false,
+    funds: {
+        // The default: the combined VOO/VTI scenario set the page has
+        // always used, unchanged, so existing plans reproduce exactly.
+        core: {
+            name: 'VOO or VTI', short: 'VOO or VTI',
+            rates: { con: 0.07, mod: 0.10, hist: 0.129 },
+            mcReturn: 8, mcVol: 15,
+            expense: 0.03, yieldPct: null, yieldLabel: 'about 1%', yieldAsOf: '', volPct: null,
+            inception: 'VOO Sep 2010, VTI May 2001', holdings: 'about 500 / about 3,500',
+            histBasis: 'the combined VOO and VTI scenario set carried from earlier versions of this tool',
+            histWindow: 'combined history', volBasis: 'the planning default this page has always used'
+        },
+        voo: {
+            name: 'VOO (S&P 500)', short: 'VOO',
+            rates: { con: 0.073, mod: 0.103, hist: 0.153 },
+            mcReturn: 8.3, mcVol: 12.5,
+            expense: 0.03, yieldPct: 1.06, yieldLabel: '', yieldAsOf: 'Nov 30, 2026', volPct: 12.43,
+            inception: 'Sep 7, 2010', holdings: '505',
+            histBasis: 'Vanguard\'s published 10-year average annual total return (NAV), 15.29%',
+            histWindow: '10 years to Sep 30, 2026', volBasis: 'Vanguard\'s published 3-year standard deviation, 12.43%'
+        },
+        vti: {
+            name: 'VTI (Total U.S. market)', short: 'VTI',
+            rates: { con: 0.067, mod: 0.097, hist: 0.147 },
+            mcReturn: 7.7, mcVol: 13,
+            expense: 0.03, yieldPct: 1.02, yieldLabel: '', yieldAsOf: 'Dec 10, 2026', volPct: 12.84,
+            inception: 'May 24, 2001', holdings: 'about 3,500',
+            histBasis: 'Vanguard\'s published 10-year average annual total return (NAV), 14.70%',
+            histWindow: '10 years to Sep 30, 2026', volBasis: 'Vanguard\'s published 3-year standard deviation, 12.84%'
+        },
+        qqq: {
+            name: 'QQQ (Nasdaq-100)', short: 'QQQ',
+            rates: { con: 0.129, mod: 0.159, hist: 0.209 },
+            mcReturn: 13.9, mcVol: 17.5,
+            expense: 0.18, yieldPct: 0.39, yieldLabel: '', yieldAsOf: 'Sep 30, 2026', volPct: 17.44,
+            inception: 'Mar 10, 1999', holdings: '102',
+            histBasis: 'Invesco\'s published 10-year average annual total return (NAV), 20.91%',
+            histWindow: '10 years to Sep 30, 2026', volBasis: 'Morningstar\'s 3-year standard deviation, 17.44%, via Schwab research as of Nov 30, 2026'
+        },
+        schd: {
+            name: 'SCHD (Dividend equity)', short: 'SCHD',
+            rates: { con: 0.051, mod: 0.081, hist: 0.131 },
+            mcReturn: 6.1, mcVol: 14,
+            expense: 0.06, yieldPct: 3.39, yieldLabel: '', yieldAsOf: 'Sep 30, 2026', volPct: 13.75,
+            inception: 'Oct 20, 2011', holdings: 'about 100',
+            histBasis: 'Schwab\'s published since-inception average annual total return (NAV), 13.11%; the fund has only existed since Oct 2011, so its window is since inception and labeled that way (its 10-year figure is 12.44%)',
+            histWindow: 'since inception (Oct 2011) to Sep 30, 2026', volBasis: 'Morningstar\'s 3-year standard deviation, 13.75%, from Schwab\'s fact sheet'
+        }
+    },
+    // Monthly coverage note: what changed and why it matters, written
+    // for a one-fund investor. The feed refreshes this monthly; the
+    // embedded copy below is the honest first entry, built only from
+    // the figures verified for this build.
+    coverage: {
+        month: 'December 2026',
+        updated: '2026-12-12',
+        headline: 'December check: QQQ still leads the long run, SCHD still pays the most income, and the 2027 IRS limits are set.',
+        points: [
+            'QQQ averaged 20.91% a year over the 10 years to Sep 30, 2026 (Invesco), the strongest long run of the four, with the widest swings: a 17.44% three-year standard deviation (Morningstar, via Schwab).',
+            'SCHD\'s 30-day SEC yield is 3.39% (Schwab, Sep 30, 2026), roughly triple VOO\'s 1.06%. That income is part of its total return, not extra return, and it is taxed every year in a taxable account.',
+            'VOO and VTI remain near twins: 15.29% and 14.70% a year over 10 years (Vanguard), both at a 0.03% expense ratio.',
+            'The 2027 IRS limits in Plan are confirmed: $25,500 workplace base, $7,500 IRA base (IRS Notice 2025-67). No change this month.'
+        ],
+        sources: 'Vanguard, Invesco, and Schwab fund fact sheets as of Sep 30, 2026; IRS Notice 2025-67.'
+    },
+    sources: [
+        'Vanguard VOO fact sheet (FS0968), as of Sep 30, 2026',
+        'Vanguard VTI fact sheet (F0970), as of Sep 30, 2026',
+        'Invesco QQQ fact sheet (P-QQQ-PC-1), Q3 2026, as of Sep 30, 2026',
+        'Schwab SCHD fact sheet, as of Sep 30, 2026',
+        'Schwab research risk summary for QQQ (Morningstar data), as of Nov 30, 2026',
+        'IRS Notice 2025-67 (2027 contribution limits)'
+    ]
+};
+
+/* IRS contribution limits (2027), the other half of the feed's
+   reference data. workerPlanLimit and iraLimit below are the only
+   places the age bands are applied. */
+const LIMITS = { year: 2027, base401k: 25500, catchUp401k: 8500, superCatchUp401k: 11750, baseIRA: 7500, catchUpIRA: 1100 };
+
 const MODEL = {
-    // Deterministic scenario annual returns (decimal)
+    // Deterministic scenario annual returns (decimal). This mirrors
+    // FUNDDATA.funds.core.rates for older call sites; live code reads
+    // the selected fund through ratesFor(inp).
     rates: { con: 0.07, mod: 0.10, hist: 0.129 },
-    // 2027 contribution limits
-    limits: { base401k: 25500, catchUp401k: 8500, superCatchUp401k: 11750, baseIRA: 7500, catchUpIRA: 1100 },
+    // 2027 contribution limits, sourced from LIMITS above
+    limits: LIMITS,
     // Monte Carlo path count (1,000 stays responsive; lower it on slow devices)
     mcPaths: 1000,
     // Monte Carlo random seed: fixed so a given plan reproduces the same run
     mcSeed: 20261106
 };
+
+/* The monthly reference-data feed (preview endpoint). One-way GET of
+   public reference data; the page sends nothing. Any failure leaves
+   the embedded FUNDDATA / LIMITS copy in charge. */
+const FEED_URL = 'https://retirement-curator-data.pages.dev/data.json';
 
 /* Beginner defaults: the single source of truth for the guided start,
    card badges, dirty-state checks, and every Restore action. Values are
@@ -1138,7 +1720,9 @@ const DEFAULTS = {
     payHours: 40,
     spending: 80000,
     ssMonthly: 2500,
+    ssStartAge: 65,
     otherMonthly: 0,
+    otherStartAge: 65,
     wr: 4,
     legacyGoal: 0,
     inflation: 2.5,
@@ -1146,14 +1730,18 @@ const DEFAULTS = {
     volatility: 15,
     drop: 0,
     incomeScenario: 'mod',
-    targetManual: false
+    targetManual: false,
+    fund: 'core',
+    taxRate: 0
 };
 
 const STATE = {
+    appliedFund: null, // fund key whose Monte Carlo defaults were last derived into the fields
     theme: 'light',
     affordableSpending: null, // spend-down solver result, stashed by renderSpendDown for the Simple view
     withdrawalRate: 0.04,
     mcRan: false,
+    mcStale: false,
     mcSuccessText: 'Not run yet',
     last: null // last computed bundle, reused by chart re-renders on resize
 };
@@ -1167,7 +1755,7 @@ const STATE = {
 const NUMBER_INPUTS = [
     'ageNum', 'yearsNum', 'spouseAgeN', 'planAgeN',
     'currentBalance', 'annualContribution', 'contribIncN',
-    'spendingN', 'ssN', 'otherIncN', 'wrN', 'legacyN',
+    'spendingN', 'ssN', 'ssStartN', 'otherIncN', 'otherStartN', 'wrN', 'legacyN', 'taxN',
     'inflN', 'planRetN', 'volN', 'dropN', 'targetN'
 ];
 
@@ -1187,6 +1775,11 @@ function bindNumbers() {
             if (isNaN(v)) return;
             num.dataset.committed = String(v);
             if (id === 'targetN') markTargetManual();
+            // Planning return and volatility follow the selected fund
+            // until the user types their own; typing marks them manual,
+            // the same derived-versus-manual pattern as the target.
+            if (id === 'planRetN') document.getElementById('planRetN').setAttribute('data-manual', '1');
+            if (id === 'volN') document.getElementById('volN').setAttribute('data-manual', '1');
             updateAll();
         });
         // On commit: clamp to the field's own limits and write back a
@@ -1211,6 +1804,7 @@ function bindNumbers() {
     document.getElementById('payHours').addEventListener('input', updateAll);
     document.getElementById('payHours').addEventListener('change', updateAll);
     document.getElementById('incomeScenario').addEventListener('change', updateAll);
+    document.getElementById('fundSel').addEventListener('change', updateAll);
     document.getElementById('targetReset').addEventListener('click', function () {
         document.getElementById('targetN').setAttribute('data-manual', '0');
         updateAll();
@@ -1265,14 +1859,25 @@ function applyDefaults(scope) {
     if (scope === 'all' || scope === 'spending') {
         setNumberValue('spendingN', DEFAULTS.spending);
         setNumberValue('ssN', DEFAULTS.ssMonthly);
+        setNumberValue('ssStartN', DEFAULTS.ssStartAge);
         setNumberValue('otherIncN', DEFAULTS.otherMonthly);
+        setNumberValue('otherStartN', DEFAULTS.otherStartAge);
         setNumberValue('wrN', DEFAULTS.wr);
         setNumberValue('legacyN', DEFAULTS.legacyGoal);
+        setNumberValue('taxN', DEFAULTS.taxRate);
     }
     if (scope === 'all' || scope === 'assumptions') {
+        // A full restore also returns the core fund to the combined
+        // default; a card-only restore keeps the selected fund and
+        // re-derives the Monte Carlo defaults from it.
+        if (scope === 'all') document.getElementById('fundSel').value = DEFAULTS.fund;
+        const fundDef = FUNDDATA.funds[document.getElementById('fundSel').value] || FUNDDATA.funds.core;
         setNumberValue('inflN', DEFAULTS.inflation);
-        setNumberValue('planRetN', DEFAULTS.planReturn);
-        setNumberValue('volN', DEFAULTS.volatility);
+        setNumberValue('planRetN', fundDef.mcReturn);
+        setNumberValue('volN', fundDef.mcVol);
+        document.getElementById('planRetN').setAttribute('data-manual', '0');
+        document.getElementById('volN').setAttribute('data-manual', '0');
+        STATE.appliedFund = document.getElementById('fundSel').value;
         setNumberValue('dropN', DEFAULTS.drop);
         // Returning the target to derived mode lets updateAll rebuild it
         // from the spending settings that are current after the restore.
@@ -1293,6 +1898,7 @@ function formatPercentPoints(decimal) {
 }
 
 function settingsDirty(inp) {
+    const fundNow = FUNDDATA.funds[inp.fund] || FUNDDATA.funds.core;
     const derived = derivedTarget(inp);
     // A manual target counts as custom only when its value differs from
     // the target the current spending settings would derive.
@@ -1308,14 +1914,18 @@ function settingsDirty(inp) {
             !nearValue(inp.contribInc, DEFAULTS.contribInc / 100, 0.00001) || payDirty,
         spending: !nearValue(inp.spending, DEFAULTS.spending, 0.01) ||
             !nearValue(inp.ssMonthly, DEFAULTS.ssMonthly, 0.01) ||
+            !nearValue(inp.ssStartAge, DEFAULTS.ssStartAge) ||
             !nearValue(inp.otherMonthly, DEFAULTS.otherMonthly, 0.01) ||
+            !nearValue(inp.otherStartAge, DEFAULTS.otherStartAge) ||
             !nearValue(inp.wr, DEFAULTS.wr / 100, 0.00001) ||
-            !nearValue(inp.legacyGoal, DEFAULTS.legacyGoal, 0.01),
+            !nearValue(inp.legacyGoal, DEFAULTS.legacyGoal, 0.01) ||
+            !nearValue(inp.taxRate, DEFAULTS.taxRate / 100, 0.00001),
         assumptions: !nearValue(inp.inflation, DEFAULTS.inflation / 100, 0.00001) ||
-            !nearValue(inp.planReturn, DEFAULTS.planReturn / 100, 0.00001) ||
-            !nearValue(inp.volatility, DEFAULTS.volatility / 100, 0.00001) ||
+            !nearValue(inp.planReturn, fundNow.mcReturn / 100, 0.00001) ||
+            !nearValue(inp.volatility, fundNow.mcVol / 100, 0.00001) ||
             !nearValue(inp.drop, DEFAULTS.drop / 100, 0.00001) || targetDirty,
-        scenario: inp.scenario !== DEFAULTS.incomeScenario
+        scenario: inp.scenario !== DEFAULTS.incomeScenario,
+        fund: inp.fund !== DEFAULTS.fund
     };
 }
 
@@ -1349,14 +1959,21 @@ function syncDefaultsUI(inp) {
     document.getElementById('resetSpendingBtn').disabled = !dirty.spending;
     document.getElementById('resetAssumptionsBtn').disabled = !dirty.assumptions;
 
+    const retireAgeForSummary = inp.age + inp.years;
+    const timingParts = [];
+    if (inp.ssStartAge > retireAgeForSummary) timingParts.push('Social Security from age ' + inp.ssStartAge);
+    if (inp.otherStartAge > retireAgeForSummary) timingParts.push('other income from age ' + inp.otherStartAge);
     document.getElementById('spendingSummary').textContent =
         formatMoneyFull(inp.spending) + '/yr spending · ' + formatMoneyFull(inp.ssMonthly) + '/mo Social Security · ' +
         formatMoneyFull(inp.otherMonthly) + '/mo other income · ' + formatPercentPoints(inp.wr) + '% withdrawal rate' +
-        (inp.legacyGoal > 0 ? ' · leaves ' + formatMoneyFull(inp.legacyGoal) + ' at the end' : '');
+        (inp.legacyGoal > 0 ? ' · leaves ' + formatMoneyFull(inp.legacyGoal) + ' at the end' : '') +
+        (inp.taxRate > 0 ? ' · ' + formatPercentPoints(inp.taxRate) + '% tax on withdrawals' : '') +
+        (timingParts.length ? ' · ' + timingParts.join(' · ') : '');
     document.getElementById('assumptionsSummary').textContent =
         formatPercentPoints(inp.inflation) + '% inflation · ' + formatPercentPoints(inp.planReturn) + '% planning return · ' +
         formatPercentPoints(inp.volatility) + '% volatility · ' + formatPercentPoints(inp.drop) + '% retirement drop · ' +
-        formatMoneyFull(inp.target) + ' target';
+        formatMoneyFull(inp.target) + ' target' +
+        (inp.fund !== DEFAULTS.fund ? ' · fund: ' + (FUNDDATA.funds[inp.fund] || FUNDDATA.funds.core).short : '');
 
     const customCards = [];
     if (dirty.household) customCards.push('Household and timing');
@@ -1364,6 +1981,7 @@ function syncDefaultsUI(inp) {
     if (dirty.spending) customCards.push('Retirement spending and income');
     if (dirty.assumptions) customCards.push('Assumptions and risk');
     if (dirty.scenario) customCards.push('Income scenario');
+    if (dirty.fund) customCards.push('Core fund');
     const anyDirty = customCards.length > 0;
     const status = document.getElementById('planStatus');
     status.textContent = anyDirty ? 'Custom settings active' : 'Defaults in use';
@@ -1482,7 +2100,9 @@ function getInputs() {
         payHours: numVal('payHours', DEFAULTS.payHours),
         spending: numVal('spendingN', 0),
         ssMonthly: numVal('ssN', 0),
+        ssStartAge: Math.round(numVal('ssStartN', DEFAULTS.ssStartAge)),
         otherMonthly: numVal('otherIncN', 0),
+        otherStartAge: Math.round(numVal('otherStartN', DEFAULTS.otherStartAge)),
         wr: numVal('wrN', 4) / 100,
         legacyGoal: numVal('legacyN', 0),
         inflation: numVal('inflN', 2.5) / 100,
@@ -1490,7 +2110,9 @@ function getInputs() {
         volatility: numVal('volN', 15) / 100,
         drop: numVal('dropN', 0) / 100,
         target: numVal('targetN', 0),
-        scenario: document.getElementById('incomeScenario').value
+        scenario: document.getElementById('incomeScenario').value,
+        fund: (document.getElementById('fundSel') || {}).value || 'core',
+        taxRate: numVal('taxN', 0) / 100
     };
 }
 
@@ -1534,6 +2156,36 @@ function formatHours(h) {
     return String(Math.round(h * 10) / 10);
 }
 
+/* ---------- Core fund resolution (preview build, 2026-12-12) ----------
+   The selected fund's scenario rates, from the FUNDDATA block. Every
+   engine consumer reads rates through here, so the Outlook paths, the
+   solvers, the income simulator, the what-if cases, and the verdict
+   all follow the fund selector. The combined core entry reproduces
+   the page's original MODEL.rates exactly. */
+function fundEntry(key) {
+    return FUNDDATA.funds[key] || FUNDDATA.funds.core;
+}
+function ratesFor(inp) {
+    return fundEntry(inp && inp.fund).rates;
+}
+function mcFieldIsManual(id) {
+    const el = document.getElementById(id);
+    return !!el && el.getAttribute('data-manual') === '1';
+}
+// When the fund selection changes, re-derive the Monte Carlo defaults
+// from the newly selected fund, unless the user typed their own
+// planning return or volatility (those stay theirs, per field).
+function applyFundDerived() {
+    const sel = document.getElementById('fundSel');
+    if (!sel) return;
+    const key = sel.value || 'core';
+    if (STATE.appliedFund === key) return;
+    STATE.appliedFund = key;
+    const f = fundEntry(key);
+    if (!mcFieldIsManual('planRetN')) setNumberValue('planRetN', f.mcReturn);
+    if (!mcFieldIsManual('volN')) setNumberValue('volN', f.mcVol);
+}
+
 // Spending-based target: what the portfolio must cover after
 // guaranteed income, at the chosen withdrawal rate.
 function derivedTarget(inp) {
@@ -1567,7 +2219,7 @@ function accumulate(balance, firstYearAnnual, incRate, years, rate) {
 // Moderate path reaches the target. Bisection on the engine itself.
 function solveRequiredContribution(inp, target) {
     const test = function (c) {
-        return accumulate(inp.balance, c, inp.contribInc, inp.years, MODEL.rates.mod).final;
+        return accumulate(inp.balance, c, inp.contribInc, inp.years, ratesFor(inp).mod).final;
     };
     if (test(0) >= target) return 0;
     let lo = 0, hi = 100000;
@@ -1833,6 +2485,9 @@ function renderSimpleAnswers(inp, required, fiAge, income, retireAge) {
     const fiText = document.getElementById('simpleFiText');
     const lasting = document.getElementById('simpleLasting');
     const guaranteedAnnual = (inp.ssMonthly + inp.otherMonthly) * 12;
+    // Previous values, for the settle pulse when a recalculation
+    // actually changes an answer (preview build, 2026-12-12).
+    const prevTarget = targetValue.textContent, prevSave = saveValue.textContent, prevFi = fiValue.textContent;
 
     // Card 1: the number to have invested by retirement.
     if (inp.target > 0) {
@@ -1983,6 +2638,32 @@ function renderSimpleAnswers(inp, required, fiAge, income, retireAge) {
             spendGuide.style.display = 'none';
         }
     }
+
+    // One line of why under the saving card (preview build,
+    // 2026-12-12). The other two cards already name their driving
+    // figures in their own text: the target card shows the spending,
+    // guaranteed income, and withdrawal rate behind the number, and
+    // the reach card names the current pace against the planned
+    // retirement age.
+    const whyEl = document.getElementById('simpleSaveWhy');
+    if (whyEl) {
+        if (inp.legacyGoal > 0 && goalAware !== null && goalAware > 0) {
+            whyEl.textContent = 'Why: this is the saving whose income plan funds your spending and still ends at your ' +
+                formatMoneyFull(inp.legacyGoal) + ' remainder.';
+        } else if (inp.legacyGoal <= 0 && required > 0) {
+            whyEl.textContent = 'Why: the Moderate path grows your current balance for ' + inp.years +
+                ' years; this saving covers the part of your number that growth alone does not reach.';
+        } else {
+            whyEl.textContent = '';
+        }
+    }
+
+    // The "Your plan, in full" layer under the cards.
+    renderSimpleFull(inp, effRequired);
+
+    pulseIfChanged(targetValue, prevTarget);
+    pulseIfChanged(saveValue, prevSave);
+    pulseIfChanged(fiValue, prevFi);
 }
 
 /* ---------- 5. Retirement income and longevity simulator ---------- */
@@ -1996,11 +2677,29 @@ function simulateRetirement(opts) {
     let firstNet = 0;
     let totalWithdrawn = 0;
     const startYear = new Date().getFullYear() + (opts.yearsUntilRetire || 0);
+    // Guaranteed income can arrive by age (income timing): the callback
+    // returns the annual amount, in today's dollars, flowing at an age.
+    // Without it, the flat opts.guaranteed applies, as before.
+    const guarBase = opts.guaranteedByAge
+        ? opts.guaranteedByAge
+        : function () { return opts.guaranteed || 0; };
+    // Optional per-year return overrides, keyed by years since
+    // retirement (the sequence-risk what-if cases). A year with no
+    // override uses opts.rate, exactly as before.
+    const overrides = opts.returnOverrides || null;
+    // Withdrawal tax (preview build, 2026-12-12): when a rate is set,
+    // only the portfolio-funded part of the year's need (spending above
+    // guaranteed income) is grossed up by 1 / (1 - rate), so the
+    // after-tax withdrawal still covers the need. A surplus year is
+    // never grossed up, and guaranteed income itself is not grossed
+    // up; both simplifications are stated in the method notes.
+    const taxRate = opts.taxRate || 0;
     for (let age = opts.retireAge; age <= opts.thruAge; age++) {
         const t = age - opts.retireAge;
         const spend = opts.spending * Math.pow(1 + opts.inflation, t);
-        const guar = opts.guaranteed * Math.pow(1 + opts.inflation, t);
-        const net = spend - guar;
+        const guar = guarBase(age) * Math.pow(1 + opts.inflation, t);
+        const need = spend - guar;
+        const net = need > 0 && taxRate > 0 ? need / (1 - taxRate) : need;
         if (age === opts.retireAge) firstNet = net;
         bal = bal - net;
         if (bal < 0) {
@@ -2010,7 +2709,8 @@ function simulateRetirement(opts) {
             break;
         }
         if (net > 0) totalWithdrawn += net;
-        bal = bal * (1 + opts.rate);
+        const yearRate = (overrides && overrides[t] !== undefined) ? overrides[t] : opts.rate;
+        bal = bal * (1 + yearRate);
         rows.push({ year: startYear + t, age: age, spend: spend, guar: guar, net: net, end: bal });
     }
     const fundedThrough = depletedAge === null ? opts.thruAge : depletedAge - 1;
@@ -2022,22 +2722,33 @@ function simulateRetirement(opts) {
 
 function incomeSimFor(inp, scenarioKey, overrides) {
     const o = overrides || {};
-    const rate = MODEL.rates[scenarioKey];
+    const rate = ratesFor(inp)[scenarioKey];
     const years = (o.years !== undefined) ? o.years : inp.years;
     const contribution = (o.contribution !== undefined) ? o.contribution : inp.contribution;
     const start = (o.start !== undefined) ? o.start
         : accumulate(inp.balance, contribution, inp.contribInc, years, rate).final;
     const retireAge = inp.age + years;
     const thruAge = Math.max(inp.planAge, retireAge);
+    const ssStartAge = (o.ssStartAge !== undefined) ? o.ssStartAge
+        : (inp.ssStartAge !== undefined ? inp.ssStartAge : retireAge);
+    const otherStartAge = (o.otherStartAge !== undefined) ? o.otherStartAge
+        : (inp.otherStartAge !== undefined ? inp.otherStartAge : retireAge);
     return simulateRetirement({
         start: start,
         rate: (o.rate !== undefined) ? o.rate : rate,
         retireAge: retireAge,
         thruAge: thruAge,
         spending: (o.spending !== undefined) ? o.spending : inp.spending,
-        guaranteed: (inp.ssMonthly + inp.otherMonthly) * 12,
+        guaranteedByAge: function (age) {
+            let g = 0;
+            if (age >= ssStartAge) g += inp.ssMonthly * 12;
+            if (age >= otherStartAge) g += inp.otherMonthly * 12;
+            return g;
+        },
+        returnOverrides: o.returnOverrides,
         inflation: inp.inflation,
         dropPct: (o.dropPct !== undefined) ? o.dropPct : inp.drop,
+        taxRate: inp.taxRate || 0,
         yearsUntilRetire: years
     });
 }
@@ -2220,7 +2931,9 @@ function renderWhatIf(inp, baseline) {
         { name: 'Save $500 more per month', sim: incomeSimFor(inp, scen, { contribution: inp.contribution + 6000 }) },
         { name: 'Spend $500 less per month', sim: incomeSimFor(inp, scen, { spending: Math.max(0, inp.spending - 6000) }) },
         { name: '20% market drop at retirement', sim: incomeSimFor(inp, scen, { dropPct: 0.20 }) },
-        { name: 'Earn 2 points less in retirement', sim: incomeSimFor(inp, scen, { rate: MODEL.rates[scen] - 0.02 }) }
+        { name: 'Earn 2 points less in retirement', sim: incomeSimFor(inp, scen, { rate: ratesFor(inp)[scen] - 0.02 }) },
+        { name: 'First year crash: 30% fall in the first retirement year', sim: incomeSimFor(inp, scen, { returnOverrides: { 0: -0.30 } }) },
+        { name: 'Slow start: no growth for the first five retirement years', sim: incomeSimFor(inp, scen, { returnOverrides: { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 } }) }
     ];
     const resultText = function (s) {
         return s.depletedAge === null ? 'Funded through ' + s.fundedThrough : 'Depleted at ' + s.depletedAge;
@@ -2243,11 +2956,253 @@ function renderWhatIf(inp, baseline) {
     document.querySelector('#whatifTable tbody').innerHTML = html;
 }
 
+/* ---------- 6c. Saved scenarios (preview build, 2026-12-12) ----------
+   Named plans kept in localStorage, in this browser only. A scenario
+   is the generic input snapshot (the same fields the offline
+   download preserves), plus the target's manual flag. Comparing two
+   scenarios applies each one in turn, reads the headline figures off
+   the computed bundle, then restores the plan that was on screen.
+   Downloaded copies start with whatever scenarios their own browser
+   storage holds; scenarios are not baked into the download. */
+const SCENARIO_KEY = 'rcSavedScenariosV1';
+const SCENARIO_CAP = 6;
+let scenarioComparePick = [];
+
+function collectScenarioData() {
+    const values = {};
+    document.querySelectorAll('input[id], select[id]').forEach(function (el) {
+        if (el.id === 'scenarioName') return;
+        values[el.id] = el.value;
+    });
+    return {
+        values: values, targetManual: targetIsManual() ? '1' : '0',
+        // The Monte Carlo fields' derived-versus-manual flags ride
+        // along too (preview build, 2026-12-12), so a loaded scenario
+        // keeps following fund changes exactly as it did when saved.
+        planRetManual: mcFieldIsManual('planRetN') ? '1' : '0',
+        volManual: mcFieldIsManual('volN') ? '1' : '0'
+    };
+}
+
+function applyScenarioData(data) {
+    if (!data || !data.values) return;
+    Object.keys(data.values).forEach(function (id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.value = data.values[id];
+        if (el.type === 'number') el.dataset.committed = String(data.values[id]);
+    });
+    const target = document.getElementById('targetN');
+    if (target) target.setAttribute('data-manual', data.targetManual === '1' ? '1' : '0');
+    // Scenarios saved before the fund selector existed carry no
+    // Monte Carlo flags; for those, leave the flags and the loaded
+    // values exactly as they are (the pre-selector behavior).
+    if (data.planRetManual !== undefined || data.volManual !== undefined) {
+        const pr = document.getElementById('planRetN');
+        if (pr) pr.setAttribute('data-manual', data.planRetManual === '1' ? '1' : '0');
+        const vn = document.getElementById('volN');
+        if (vn) vn.setAttribute('data-manual', data.volManual === '1' ? '1' : '0');
+        // The loaded fund's derived defaults apply on this
+        // recalculation for any field the scenario left derived.
+        STATE.appliedFund = null;
+    }
+    updateAll();
+}
+
+function loadScenarios() {
+    try {
+        const raw = localStorage.getItem(SCENARIO_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr.filter(function (s) { return s && s.name && s.data; }) : [];
+    } catch (e) {
+        return [];
+    }
+}
+
+function storeScenarios(arr) {
+    try {
+        localStorage.setItem(SCENARIO_KEY, JSON.stringify(arr));
+        return true;
+    } catch (e) {
+        return false;
+    }
+}
+
+function scenarioStatus(message) {
+    const el = document.getElementById('scenarioStatus');
+    if (el) el.textContent = message || '';
+}
+
+// Headline figures for one saved scenario, computed by applying it
+// and reading the same bundle updateAll produced. The caller is
+// responsible for restoring the live plan afterwards.
+function scenarioHeadlines(data) {
+    applyScenarioData(data);
+    const last = STATE.last;
+    if (!last) return null;
+    const inp = last.inp, income = last.income;
+    const retireAge = inp.age + inp.years;
+    const thruAge = Math.max(inp.planAge, retireAge);
+    const endElapsed = (income.depletedAge === null ? thruAge : income.depletedAge) - retireAge;
+    const endReal = income.endBalance / Math.pow(1 + inp.inflation, inp.years + endElapsed);
+    return {
+        coverage: inp.target > 0 ? (last.acc.mod.final / inp.target) * 100 : null,
+        fundedThrough: income.fundedThrough,
+        depletedAge: income.depletedAge,
+        endReal: endReal,
+        requiredMonthly: solveRequiredContribution(inp, inp.target) / 12
+    };
+}
+
+function renderScenarioCompare() {
+    const wrap = document.getElementById('scenarioCompareWrap');
+    if (!wrap) return;
+    const arr = loadScenarios();
+    const picks = scenarioComparePick
+        .map(function (name) { return arr.find(function (s) { return s.name === name; }); })
+        .filter(Boolean);
+    if (picks.length !== 2) {
+        wrap.setAttribute('hidden', '');
+        return;
+    }
+    const live = collectScenarioData();
+    const headA = scenarioHeadlines(picks[0].data);
+    const headB = scenarioHeadlines(picks[1].data);
+    applyScenarioData(live);
+    if (!headA || !headB) {
+        wrap.setAttribute('hidden', '');
+        return;
+    }
+    document.getElementById('compareHeadA').textContent = picks[0].name;
+    document.getElementById('compareHeadB').textContent = picks[1].name;
+    const coverageCell = function (h) { return h.coverage === null ? 'No target set' : Math.round(h.coverage) + '%'; };
+    const fundedCell = function (h) {
+        return h.depletedAge === null ? 'Funded through ' + h.fundedThrough : 'Runs out at ' + h.depletedAge;
+    };
+    const rows = [
+        ['Target coverage (Moderate)', coverageCell(headA), coverageCell(headB)],
+        ['Funded through age', fundedCell(headA), fundedCell(headB)],
+        ['Ending balance, today\'s dollars', formatMoneyFull(headA.endReal), formatMoneyFull(headB.endReal)],
+        ['Required monthly saving', formatMoneyFull(headA.requiredMonthly), formatMoneyFull(headB.requiredMonthly)]
+    ];
+    document.querySelector('#scenarioCompareTable tbody').innerHTML = rows.map(function (r) {
+        return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>';
+    }).join('');
+    wrap.removeAttribute('hidden');
+}
+
+function renderScenarioList() {
+    const wrap = document.getElementById('scenarioList');
+    if (!wrap) return;
+    const arr = loadScenarios();
+    wrap.innerHTML = '';
+    if (!arr.length) {
+        const p = document.createElement('p');
+        p.className = 'card-note';
+        p.textContent = 'No saved scenarios yet. Set a plan, name it above, and save it.';
+        wrap.appendChild(p);
+        renderScenarioCompare();
+        return;
+    }
+    arr.forEach(function (scenario) {
+        const row = document.createElement('div');
+        row.className = 'scenario-row';
+        const name = document.createElement('span');
+        name.className = 'scenario-name';
+        name.textContent = scenario.name;
+        row.appendChild(name);
+
+        const pickLabel = document.createElement('label');
+        const pick = document.createElement('input');
+        pick.type = 'checkbox';
+        pick.checked = scenarioComparePick.indexOf(scenario.name) >= 0;
+        pick.disabled = !pick.checked && scenarioComparePick.length >= 2;
+        pick.setAttribute('aria-label', 'Compare ' + scenario.name);
+        pick.addEventListener('change', function () {
+            if (pick.checked) {
+                if (scenarioComparePick.length < 2) scenarioComparePick.push(scenario.name);
+            } else {
+                scenarioComparePick = scenarioComparePick.filter(function (n) { return n !== scenario.name; });
+            }
+            renderScenarioList();
+        });
+        pickLabel.appendChild(pick);
+        pickLabel.appendChild(document.createTextNode('Compare'));
+        row.appendChild(pickLabel);
+
+        const loadBtn = document.createElement('button');
+        loadBtn.type = 'button';
+        loadBtn.className = 'btn small';
+        loadBtn.textContent = 'Load';
+        loadBtn.addEventListener('click', function () {
+            applyScenarioData(scenario.data);
+            scenarioStatus('Loaded "' + scenario.name + '". The plan on screen now uses its settings.');
+            announcePlan('Scenario loaded: ' + scenario.name + '.');
+        });
+        row.appendChild(loadBtn);
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn small';
+        delBtn.textContent = 'Delete';
+        delBtn.addEventListener('click', function () {
+            const next = loadScenarios().filter(function (s) { return s.name !== scenario.name; });
+            storeScenarios(next);
+            scenarioComparePick = scenarioComparePick.filter(function (n) { return n !== scenario.name; });
+            scenarioStatus('Deleted "' + scenario.name + '".');
+            renderScenarioList();
+        });
+        row.appendChild(delBtn);
+
+        wrap.appendChild(row);
+    });
+    renderScenarioCompare();
+}
+
+function saveScenario() {
+    const nameEl = document.getElementById('scenarioName');
+    const name = (nameEl.value || '').trim();
+    if (!name) {
+        scenarioStatus('Give the scenario a name first, then save.');
+        nameEl.focus();
+        return;
+    }
+    const arr = loadScenarios();
+    const existing = arr.findIndex(function (s) { return s.name === name; });
+    if (existing < 0 && arr.length >= SCENARIO_CAP) {
+        scenarioStatus('This browser already holds ' + SCENARIO_CAP + ' scenarios. Delete one to save another.');
+        return;
+    }
+    const entry = { name: name, data: collectScenarioData() };
+    if (existing >= 0) arr[existing] = entry;
+    else arr.push(entry);
+    if (!storeScenarios(arr)) {
+        scenarioStatus('This browser would not store the scenario (storage may be blocked or full).');
+        return;
+    }
+    nameEl.value = '';
+    scenarioStatus(existing >= 0
+        ? 'Updated "' + name + '" with the current plan.'
+        : 'Saved "' + name + '". Tick it and one other to compare.');
+    renderScenarioList();
+}
+
+function bindScenarios() {
+    const btn = document.getElementById('scenarioSaveBtn');
+    if (btn) btn.addEventListener('click', saveScenario);
+    const nameEl = document.getElementById('scenarioName');
+    if (nameEl) nameEl.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); saveScenario(); }
+    });
+    renderScenarioList();
+}
+
 /* ---------- 7. Rendering ---------- */
 function updateAll() {
     // Any recalculation after the restore button is armed means the user
     // kept editing, so the potentially destructive action is disarmed.
     if (restoreAllArmed) disarmRestoreAll();
+    applyFundDerived();
     const inp = getInputs();
     STATE.withdrawalRate = inp.wr;
 
@@ -2268,10 +3223,11 @@ function updateAll() {
     const deflator = Math.pow(1 + inp.inflation, inp.years);
     const today = function (v) { return deflator > 0 ? v / deflator : v; };
 
-    // Accumulation at the three scenario rates
+    // Accumulation at the three scenario rates of the selected fund
+    const fundRates = ratesFor(inp);
     const acc = {};
-    Object.keys(MODEL.rates).forEach(function (k) {
-        acc[k] = accumulate(inp.balance, inp.contribution, inp.contribInc, inp.years, MODEL.rates[k]);
+    Object.keys(fundRates).forEach(function (k) {
+        acc[k] = accumulate(inp.balance, inp.contribution, inp.contribInc, inp.years, fundRates[k]);
     });
     const fin = { con: acc.con.final, mod: acc.mod.final, hist: acc.hist.final };
     const invested = acc.mod.invested;
@@ -2308,7 +3264,7 @@ function updateAll() {
         if (acc.mod.points[i].balance >= inp.target && inp.target > 0) { fiAge = inp.age + acc.mod.points[i].offset; break; }
     }
     document.getElementById('fiAge').textContent = fiAge === null ? 'Not in horizon' : 'Age ' + fiAge;
-    const coast = inp.target / Math.pow(1 + MODEL.rates.mod / 12, 12 * inp.years);
+    const coast = inp.target / Math.pow(1 + fundRates.mod / 12, 12 * inp.years);
     document.getElementById('coastNeed').textContent = formatMoneyFull(coast);
     document.getElementById('coastStatus').textContent = inp.balance >= coast
         ? 'Coast reached: current balance qualifies'
@@ -2350,7 +3306,7 @@ function updateAll() {
     renderCashTable(income);
     renderMilestones(inp.age);
 
-    STATE.last = { inp: inp, acc: acc, income: income };
+    STATE.last = { inp: inp, acc: acc, income: income, required: required, coverage: coverage };
     renderChart(acc, inp);
     renderIncomeChart(income, inp);
     syncDefaultsUI(inp);
@@ -2358,8 +3314,45 @@ function updateAll() {
 
     if (STATE.mcRan) {
         document.getElementById('mcStatus').textContent = 'Inputs changed since the last run. Run again for updated results.';
+        STATE.mcStale = true;
     }
+    renderVerdict(inp, coverage, required, income);
     renderPrintSummary(inp, income, coverage);
+    syncRateLabels(inp);
+    renderCoverage();
+    syncFundDataLines();
+}
+
+/* ---------- Plan verdict strip (preview build, 2026-12-12) ----------
+   One compact status line repeated at the top of Outlook, Income,
+   and Risk Lab. Every figure comes from the bundle updateAll already
+   computed: funded or not and the funded-through age from the income
+   simulator, target coverage from the Moderate accumulation, the
+   saving gap or cushion from the required-saving solver, and the
+   Monte Carlo success text (marked stale after any input change,
+   matching the note in the Risk Lab itself). */
+function renderVerdict(inp, coverage, required, income) {
+    const strips = document.querySelectorAll('[data-verdict]');
+    if (!strips.length) return;
+    const funded = income.depletedAge === null;
+    const fundedText = funded ? 'Funded' : 'Not funded';
+    const coverageText = inp.target > 0 ? Math.round(coverage) + '%' : 'No target set';
+    const diff = required - inp.contribution;
+    const savingText = diff > 0
+        ? formatMoneyCompact(diff) + '/yr short'
+        : (diff < 0 ? formatMoneyCompact(Math.abs(diff)) + '/yr cushion' : 'On pace');
+    const throughText = funded ? 'Age ' + income.fundedThrough : 'Runs out at ' + income.depletedAge;
+    const mcText = !STATE.mcRan
+        ? 'Not run yet'
+        : STATE.mcSuccessText + (STATE.mcStale ? ' (stale)' : '');
+    strips.forEach(function (strip) {
+        setTextPulse(strip.querySelector('[data-verdict-funded]'), fundedText);
+        setTextPulse(strip.querySelector('[data-verdict-coverage]'), coverageText);
+        setTextPulse(strip.querySelector('[data-verdict-saving]'), savingText);
+        setTextPulse(strip.querySelector('[data-verdict-through]'), throughText);
+        setTextPulse(strip.querySelector('[data-verdict-mc]'), mcText);
+        strip.classList.toggle('verdict-warn', !funded);
+    });
 }
 
 function renderPrintSummary(inp, income, coverage) {
@@ -2399,17 +3392,312 @@ function renderCashTable(income) {
     tbody.innerHTML = html;
 }
 
+/* ---------- Fund data rendering, Simple layer, and the feed ----------
+   (preview build, 2026-12-12) Everything in this block renders from
+   FUNDDATA / LIMITS, whether the values came from the embedded copy
+   or the monthly feed. */
+
+// Escape feed-provided strings before they enter innerHTML. The feed
+// is this page's own reference endpoint, but it is still remote data.
+function escHtml(s) {
+    return String(s === null || s === undefined ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+// '2026-12-12' -> 'Dec 12, 2026', parsed by hand so no timezone
+// conversion can shift the day.
+function fmtFeedDate(iso) {
+    const parts = String(iso || '').split('-');
+    if (parts.length !== 3) return String(iso || '');
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const m = parseInt(parts[1], 10);
+    if (!(m >= 1 && m <= 12)) return String(iso || '');
+    return months[m - 1] + ' ' + parseInt(parts[2], 10) + ', ' + parts[0];
+}
+
+// Set text and, when it actually changed, settle it with the brief
+// opacity pulse (220ms, transform and opacity rules respected, off
+// under reduced motion via the .fx-settle media rule).
+function setTextPulse(el, text) {
+    if (!el) return;
+    if (el.textContent === text) return;
+    el.textContent = text;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    el.classList.remove('fx-settle');
+    void el.offsetWidth;
+    el.classList.add('fx-settle');
+}
+function pulseIfChanged(el, previousText) {
+    if (!el || el.textContent === previousText) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    el.classList.remove('fx-settle');
+    void el.offsetWidth;
+    el.classList.add('fx-settle');
+}
+
+function scenarioLabel(name, rate) {
+    return name + ' (' + formatPercentPoints(rate) + '%)';
+}
+
+// Every place the three scenario rates are printed as labels follows
+// the selected fund: the Outlook stat boxes, the projection table
+// head, the income scenario select, and the method notes line.
+function syncRateLabels(inp) {
+    const R = ratesFor(inp);
+    const labels = {
+        con: scenarioLabel('Conservative', R.con),
+        mod: scenarioLabel('Moderate', R.mod),
+        hist: scenarioLabel('Historical', R.hist)
+    };
+    [['scenLabelCon', 'con'], ['scenLabelMod', 'mod'], ['scenLabelHist', 'hist'],
+     ['projLabelCon', 'con'], ['projLabelMod', 'mod'], ['projLabelHist', 'hist']].forEach(function (pair) {
+        const el = document.getElementById(pair[0]);
+        if (el) el.textContent = labels[pair[1]];
+    });
+    const sel = document.getElementById('incomeScenario');
+    if (sel && sel.options.length === 3) {
+        sel.options[0].text = labels.con;
+        sel.options[1].text = labels.mod;
+        sel.options[2].text = labels.hist;
+    }
+    const mrl = document.getElementById('methodRatesLine');
+    if (mrl) {
+        if (!inp.fund || inp.fund === 'core') {
+            mrl.textContent = 'Conservative 7%, Moderate 10%, and Historical 12.9% are fixed annual return assumptions for the deterministic paths. The 12.9% figure is a historical scenario carried from earlier versions of this tool; it is not a prediction, and no one can promise VOO or VTI will earn it again.';
+        } else {
+            const f = fundEntry(inp.fund);
+            mrl.textContent = 'For ' + f.short + ', the paths are Conservative ' + formatPercentPoints(R.con) +
+                '%, Moderate ' + formatPercentPoints(R.mod) + '%, and Historical ' + formatPercentPoints(R.hist) +
+                '%. Historical is ' + f.histBasis + ', over ' + f.histWindow + '. Moderate is Historical minus 5 points and Conservative is Moderate minus 3, the same spacing as the combined VOO/VTI set. These are historical scenarios, not predictions, and no one can promise the fund will earn them again.';
+        }
+    }
+}
+
+function fundDataLineText() {
+    const gen = FUNDDATA.generatedAt || '';
+    let age = '';
+    const d = new Date(gen + 'T12:00:00');
+    if (!isNaN(d.getTime())) {
+        const days = Math.max(0, Math.round((Date.now() - d.getTime()) / 86400000));
+        age = days === 0 ? ', updated today' : ', ' + days + ' day' + (days === 1 ? '' : 's') + ' old';
+    }
+    return 'Fund data as of ' + fmtFeedDate(gen) + age +
+        (FUNDDATA.fromFeed ? ' (live monthly feed)' : ' (built-in copy)') +
+        '. Figures as published ' + fmtFeedDate(FUNDDATA.asOf) + ' by the fund providers.';
+}
+
+function renderFundTable() {
+    const tbody = document.querySelector('#fundTable tbody');
+    if (!tbody) return;
+    tbody.innerHTML = ['voo', 'vti', 'qqq', 'schd'].map(function (k) {
+        const f = fundEntry(k);
+        const yld = (f.yieldPct !== null && f.yieldPct !== undefined && isFinite(f.yieldPct))
+            ? Number(f.yieldPct).toFixed(2) + '%' : (f.yieldLabel || '');
+        const vol = (f.volPct !== null && f.volPct !== undefined && isFinite(f.volPct))
+            ? Number(f.volPct).toFixed(2) + '%' : '';
+        return '<tr><td><strong>' + escHtml(f.name) + '</strong><span class="inc-cell">Since ' +
+            escHtml(f.inception || '') + ' · ' + escHtml(f.holdings || '') + ' holdings</span></td>' +
+            '<td>' + (isFinite(f.expense) ? Number(f.expense).toFixed(2) + '%' : '') + '</td>' +
+            '<td>' + escHtml(yld) + '</td>' +
+            '<td>' + formatPercentPoints(f.rates.hist) + '%<span class="inc-cell">' + escHtml(f.histWindow || '') + '</span></td>' +
+            '<td>' + vol + '</td></tr>';
+    }).join('');
+}
+
+function syncFundDataLines() {
+    const line = fundDataLineText();
+    const a = document.getElementById('fundDataLine');
+    if (a) a.textContent = line;
+    const b = document.getElementById('methodFundData');
+    if (b) b.textContent = line;
+    renderFundTable();
+}
+
+// The monthly coverage note, rendered in Strategy and summarized in
+// the Simple layer. Same object either way; the embedded copy keeps
+// the cards honest when the feed is unreachable.
+function renderCoverage() {
+    const cov = FUNDDATA.coverage || {};
+    const pts = (cov.points || []).map(function (p) { return '<li>' + escHtml(p) + '</li>'; }).join('');
+    const head = document.getElementById('coverageHeadline');
+    if (head) head.textContent = cov.headline || '';
+    const list = document.getElementById('coverageList');
+    if (list) list.innerHTML = pts;
+    const meta = 'Coverage for ' + (cov.month || '') + ' · updated ' + fmtFeedDate(cov.updated) +
+        (cov.sources ? ' · Sources: ' + cov.sources : '');
+    const cm = document.getElementById('coverageMeta');
+    if (cm) cm.textContent = meta;
+    const sl = document.getElementById('simpleCoverageLine');
+    if (sl) sl.textContent = (cov.headline || '') + ' (' + (cov.month || '') + ', updated ' + fmtFeedDate(cov.updated) + '.)';
+    const scl = document.getElementById('simpleCoverageList');
+    if (scl) scl.innerHTML = pts;
+    const scm = document.getElementById('simpleCoverageMeta');
+    if (scm) scm.textContent = cov.sources ? 'Sources: ' + cov.sources : '';
+}
+
+let simpleTimelineOpen = false;
+let simpleCoverageOpen = false;
+
+function renderSimpleTimeline(inp) {
+    const main = document.getElementById('simpleTimeline');
+    const rest = document.getElementById('simpleTimelineRest');
+    const btn = document.getElementById('simpleTimelineMore');
+    if (!main || !rest || !btn) return;
+    const now = new Date().getFullYear();
+    const upcoming = MILESTONES.filter(function (ev) { return ev.age >= inp.age; });
+    const render = function (ev) {
+        const year = now + (ev.age - inp.age);
+        return '<div class="milestone' + (ev.age === inp.age ? ' active' : '') + '"><div class="age-badge">' + ev.age +
+            '</div><div><h5>' + ev.title + ' · ' + year + '</h5><p>' + ev.desc + '</p></div></div>';
+    };
+    main.innerHTML = upcoming.slice(0, 3).map(render).join('') ||
+        '<p class="card-note">All listed milestones are behind the current age.</p>';
+    const restEvents = upcoming.slice(3);
+    rest.innerHTML = restEvents.map(render).join('');
+    rest.hidden = !simpleTimelineOpen || restEvents.length === 0;
+    btn.hidden = restEvents.length === 0;
+    btn.setAttribute('aria-expanded', simpleTimelineOpen ? 'true' : 'false');
+    btn.textContent = simpleTimelineOpen ? 'Show fewer dates' : 'Show all dates';
+}
+
+/* The Simple "Your plan, in full" layer: the required saving routed
+   through the same limits engine as the Advanced breakdown, the
+   dates timeline, and the tax status line. effRequired is the same
+   effective required figure the middle answer card used. */
+function renderSimpleFull(inp, effRequired) {
+    renderSimpleTimeline(inp);
+    const box = document.getElementById('simpleRouteBox');
+    if (box) {
+        if (effRequired > 0) {
+            const limits = calculateLimits(inp.age, inp.status, inp.spouseAge);
+            const routed = routeAmount(effRequired, limits);
+            const row = function (label, sub, val) {
+                return '<div class="breakdown-row"><span class="bd-label">' + label +
+                    (sub ? '<span class="inc-cell">' + sub + '</span>' : '') +
+                    '</span><span class="bd-val">' + val + '</span></div>';
+            };
+            let html = row('Per year', '', formatMoneyFull(effRequired));
+            html += row('Per month', '', formatMoneyFull(effRequired / 12));
+            const bd = payBreakdown(inp);
+            if (bd) {
+                // Per paycheck follows the pay period entered: hourly
+                // pay is weekly, monthly pay is monthly, and annual
+                // pay is shown per biweekly paycheck (26 a year).
+                const perYear = inp.payPeriod === 'hourly' ? 52 : (inp.payPeriod === 'monthly' ? 12 : 26);
+                const label = inp.payPeriod === 'hourly' ? 'Per weekly paycheck'
+                    : (inp.payPeriod === 'monthly' ? 'Per monthly paycheck' : 'Per biweekly paycheck');
+                html += row(label, perYear === 26 ? '26 paychecks a year' : '', formatMoneyFull(effRequired / perYear));
+            }
+            html += row('Into workplace plans first', 'of ' + formatMoneyFull(limits.workplace) + ' room', formatMoneyFull(routed.workplace));
+            html += row('Then IRAs', 'of ' + formatMoneyFull(limits.ira) + ' room', formatMoneyFull(routed.ira));
+            html += row('Then taxable brokerage', 'after tax-advantaged room', formatMoneyFull(routed.taxable));
+            html += row('Total required saving', '', formatMoneyFull(effRequired) + '/yr');
+            box.innerHTML = html;
+        } else {
+            box.innerHTML = '<div class="breakdown-notes" style="margin-top:0;">No new saving is required on the current settings, so there is nothing to route. Advanced shows where your current annual investment goes instead.</div>';
+        }
+    }
+    const taxLine = document.getElementById('simpleTaxLine');
+    if (taxLine) {
+        taxLine.textContent = inp.taxRate > 0
+            ? 'This plan counts a ' + formatPercentPoints(inp.taxRate) + '% tax on retirement withdrawals, set in Advanced (Plan, Retirement spending and income). The income math withdraws extra so the after-tax amount still covers your spending.'
+            : 'Taxes on withdrawals are not counted yet. Advanced can add one flat rate: open Plan, then Retirement spending and income, and set Tax rate on retirement withdrawals.';
+    }
+    const note = document.getElementById('simpleFundNote');
+    if (note) {
+        note.textContent = (!inp.fund || inp.fund === 'core')
+            ? 'The investing approach behind this page is one core fund, VOO or VTI, held steadily. The full reasoning lives in Advanced, under Strategy.'
+            : 'The investing approach behind this page is one core fund, ' + fundEntry(inp.fund).short + ', held steadily. You picked this fund in Advanced; the full reasoning lives under Strategy.';
+    }
+}
+
+function bindSimpleFull() {
+    const tBtn = document.getElementById('simpleTimelineMore');
+    if (tBtn) tBtn.addEventListener('click', function () {
+        simpleTimelineOpen = !simpleTimelineOpen;
+        const inp = getInputs();
+        renderSimpleTimeline(inp);
+    });
+    const cBtn = document.getElementById('simpleCoverageMore');
+    if (cBtn) cBtn.addEventListener('click', function () {
+        simpleCoverageOpen = !simpleCoverageOpen;
+        const pts = document.getElementById('simpleCoveragePoints');
+        if (pts) pts.hidden = !simpleCoverageOpen;
+        cBtn.setAttribute('aria-expanded', simpleCoverageOpen ? 'true' : 'false');
+        cBtn.textContent = simpleCoverageOpen ? 'Hide details' : 'What changed';
+    });
+}
+
+/* ---------- The monthly reference-data feed ----------
+   One-way GET of public reference data from the preview endpoint.
+   The shape is validated before anything is applied; any failure
+   (offline, timeout, bad data) leaves the embedded FUNDDATA and
+   LIMITS copy in charge, silently. The page sends nothing back. */
+function validFeed(d) {
+    if (!d || typeof d !== 'object') return false;
+    if (!d.funds || !d.limits || !d.coverage) return false;
+    const keys = ['core', 'voo', 'vti', 'qqq', 'schd'];
+    for (let i = 0; i < keys.length; i++) {
+        const f = d.funds[keys[i]];
+        if (!f || !f.rates) return false;
+        if (!isFinite(f.rates.con) || !isFinite(f.rates.mod) || !isFinite(f.rates.hist)) return false;
+        if (!isFinite(f.mcReturn) || !isFinite(f.mcVol)) return false;
+    }
+    if (!isFinite(d.limits.base401k) || !isFinite(d.limits.baseIRA)) return false;
+    if (typeof d.coverage.headline !== 'string' || !Array.isArray(d.coverage.points)) return false;
+    return true;
+}
+
+function applyFeed(d) {
+    FUNDDATA.funds = d.funds;
+    if (d.generated_at) FUNDDATA.generatedAt = String(d.generated_at).slice(0, 10);
+    if (d.as_of) FUNDDATA.asOf = String(d.as_of).slice(0, 10);
+    if (d.coverage) FUNDDATA.coverage = d.coverage;
+    if (Array.isArray(d.sources)) FUNDDATA.sources = d.sources;
+    ['base401k', 'catchUp401k', 'superCatchUp401k', 'baseIRA', 'catchUpIRA'].forEach(function (k) {
+        if (isFinite(d.limits[k])) LIMITS[k] = d.limits[k];
+    });
+    if (isFinite(d.limits.year)) LIMITS.year = d.limits.year;
+    FUNDDATA.fromFeed = true;
+    // Force the Monte Carlo defaults to re-derive from the refreshed
+    // fund data on the next recalculation, then recalculate once.
+    STATE.appliedFund = null;
+    updateAll();
+}
+
+function loadFeed() {
+    if (typeof fetch !== 'function') return;
+    let ctl = null, timer = null;
+    try {
+        ctl = new AbortController();
+        timer = window.setTimeout(function () { ctl.abort(); }, 2500);
+    } catch (e) { /* no AbortController: fetch without the timeout */ }
+    fetch(FEED_URL, ctl ? { signal: ctl.signal } : {})
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('feed status ' + r.status)); })
+        .then(function (d) {
+            if (timer) window.clearTimeout(timer);
+            if (validFeed(d)) applyFeed(d);
+        })
+        .catch(function () { if (timer) window.clearTimeout(timer); });
+}
+
+/* The milestone set, shared by the Details milestones tab and the
+   Simple view's dates timeline (preview build, 2026-12-12: factored
+   out of renderMilestones so both render the same events). */
+const MILESTONES = [
+    { age: 50, title: 'Catch-Up Contributions', desc: '+$8,500 to a workplace plan, +$1,100 to an IRA.' },
+    { age: 55, title: 'Rule of 55', desc: 'Penalty-free 401k withdrawals if separating from service.' },
+    { age: 59, title: '59\u00BD Full Access', desc: 'Penalty-free withdrawals from all retirement accounts.' },
+    { age: 60, title: 'Super Catch-Up (60 to 63)', desc: '401k catch-up increases to about $11,750.' },
+    { age: 65, title: 'Medicare Eligibility', desc: 'Primary health insurance coverage begins.' },
+    { age: 67, title: 'Social Security Full Age', desc: '100% benefit amount available.' },
+    { age: 73, title: 'RMDs Begin', desc: 'Mandatory withdrawals from Traditional accounts.' }
+];
+
 function renderMilestones(currentAge) {
     const container = document.getElementById('milestoneList');
-    const events = [
-        { age: 50, title: 'Catch-Up Contributions', desc: '+$8,500 to a workplace plan, +$1,100 to an IRA.' },
-        { age: 55, title: 'Rule of 55', desc: 'Penalty-free 401k withdrawals if separating from service.' },
-        { age: 59, title: '59\u00BD Full Access', desc: 'Penalty-free withdrawals from all retirement accounts.' },
-        { age: 60, title: 'Super Catch-Up (60 to 63)', desc: '401k catch-up increases to about $11,750.' },
-        { age: 65, title: 'Medicare Eligibility', desc: 'Primary health insurance coverage begins.' },
-        { age: 67, title: 'Social Security Full Age', desc: '100% benefit amount available.' },
-        { age: 73, title: 'RMDs Begin', desc: 'Mandatory withdrawals from Traditional accounts.' }
-    ];
+    const events = MILESTONES;
     let html = '';
     events.forEach(function (ev) {
         if (ev.age >= currentAge) {
@@ -2431,6 +3719,16 @@ function formatMonthlyIncome(totalBalance, wr) {
     return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(monthly) + '/mo';
 }
 </script>
+
+<footer class="nb-footer">
+    <div class="footer-utils no-print">
+        <button type="button" class="btn small" onclick="window.print()">Print report</button>
+        <button type="button" class="btn small" onclick="downloadPage()">Download offline copy</button>
+        <button type="button" class="btn small" onclick="toggleTheme()" id="themeBtn">Dark theme</button>
+    </div>
+    <p>A <strong>Northbrand Collective</strong> project &middot; <a href="https://northbrand.net">northbrand.net</a></p>
+    <p class="nb-footer-sub">Simulations based on VOO and VTI outcomes. Educational only, not financial advice.</p>
+</footer>
 
 <script>
 /* ============================================================
@@ -2603,8 +3901,9 @@ function renderGrowthMilestones(acc, inp) {
         rows += '<tr><td>Age ' + (inp.age + i) + '</td><td>' + formatMoneyFull(acc.con.points[i].balance) + '</td><td>' +
             formatMoneyFull(acc.mod.points[i].balance) + '</td><td>' + formatMoneyFull(acc.hist.points[i].balance) + '</td></tr>';
     }
+    const R = ratesFor(inp);
     host.innerHTML = '<p class="table-explainer">Balances at milestone ages, from the same projection as the chart.</p>' +
-        '<div class="table-container" style="max-height:none;"><table><thead><tr><th>Age</th><th>Conservative (7%)</th><th>Moderate (10%)</th><th>Historical (12.9%)</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+        '<div class="table-container" style="max-height:none;"><table><thead><tr><th>Age</th><th>' + scenarioLabel('Conservative', R.con) + '</th><th>' + scenarioLabel('Moderate', R.mod) + '</th><th>' + scenarioLabel('Historical', R.hist) + '</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
 }
 
 function renderIncomeChart(income, inp) {
@@ -2684,7 +3983,8 @@ function runMC() {
         if (r > 1.00) r = 1.00;
         return r;
     };
-    const guaranteed = (inp.ssMonthly + inp.otherMonthly) * 12;
+    const mcSsStartAge = inp.ssStartAge !== undefined ? inp.ssStartAge : retireAge;
+    const mcOtherStartAge = inp.otherStartAge !== undefined ? inp.otherStartAge : retireAge;
     const allPaths = [];
     const retBalances = [];
     const endBalances = [];
@@ -2709,7 +4009,13 @@ function runMC() {
         for (let age = retireAge; age <= thruAge; age++) {
             const idx = age - inp.age;
             if (depleted) { arr[idx] = 0; continue; }
-            const net = (inp.spending - guaranteed) * Math.pow(1 + inp.inflation, age - retireAge);
+            const guarNow = (age >= mcSsStartAge ? inp.ssMonthly * 12 : 0) +
+                (age >= mcOtherStartAge ? inp.otherMonthly * 12 : 0);
+            const need = (inp.spending - guarNow) * Math.pow(1 + inp.inflation, age - retireAge);
+            // Same withdrawal-tax gross-up as the income simulator:
+            // only the portfolio-funded part, never a surplus.
+            const mcTax = inp.taxRate || 0;
+            const net = need > 0 && mcTax > 0 ? need / (1 - mcTax) : need;
             bal = bal - net;
             if (bal < 0) { depleted = true; bal = 0; }
             else { bal = bal * (1 + draw()); }
@@ -2741,6 +4047,7 @@ function runMC() {
 
     STATE.mcBand = band;
     STATE.mcRan = true;
+    STATE.mcStale = false;
     STATE.mcSuccessText = successPct + '% (' + MODEL.mcPaths.toLocaleString() + ' paths)';
     renderMCChart(band);
 
@@ -2748,6 +4055,7 @@ function runMC() {
     if (STATE.last) {
         const cov = STATE.last.inp.target > 0 ? (STATE.last.acc.mod.final / STATE.last.inp.target) * 100 : 0;
         renderPrintSummary(STATE.last.inp, STATE.last.income, cov);
+        renderVerdict(STATE.last.inp, STATE.last.coverage, STATE.last.required, STATE.last.income);
     }
     const now = new Date();
     const hh = String(now.getHours()).padStart(2, '0'), mm = String(now.getMinutes()).padStart(2, '0');
@@ -2877,7 +4185,7 @@ function bindTabs() {
 function setTheme(mode) {
     STATE.theme = mode;
     document.documentElement.setAttribute('data-theme', mode);
-    document.getElementById('themeBtn').textContent = mode === 'dark' ? '☀️' : '🌙';
+    document.getElementById('themeBtn').textContent = mode === 'dark' ? 'Light theme' : 'Dark theme';
 }
 function toggleTheme() {
     setTheme(STATE.theme === 'light' ? 'dark' : 'light');
@@ -2983,6 +4291,8 @@ function init() {
     bindBeginnerControls();
     bindPayGuide();
     bindSpendDown();
+    bindScenarios();
+    bindSimpleFull();
     bindTabs();
     bindViewMode();
     bindGrowthKeys();
@@ -2995,6 +4305,10 @@ function init() {
     if (preSelected && preSelected.id !== 'tabBtn-proj') preSelected.click();
     updateAll();
     runMC();
+    // Monthly reference-data feed: swaps in refreshed fund figures
+    // and limits when it answers with valid data; any failure leaves
+    // the embedded copy in charge. Never blocks the calculator.
+    loadFeed();
     let resizeTimer = null;
     window.addEventListener('resize', function () {
         clearTimeout(resizeTimer);
@@ -3006,14 +4320,156 @@ function init() {
 }
 
 // Handles for external calculation checks and debugging
-window.RC = { accumulate: accumulate, simulateRetirement: simulateRetirement, solveRequiredContribution: solveRequiredContribution, getInputs: getInputs, runMC: runMC, workerPlanLimit: workerPlanLimit, iraLimit: iraLimit, calculateLimits: calculateLimits, routeAmount: routeAmount, annualizedPay: annualizedPay, payBreakdown: payBreakdown, endingGoalNominal: endingGoalNominal, solveAffordableSpending: solveAffordableSpending, solveContributionForGoal: solveContributionForGoal, incomeSimFor: incomeSimFor, setViewMode: setViewMode, getViewMode: function () { return viewMode; } };
+window.RC = { accumulate: accumulate, simulateRetirement: simulateRetirement, solveRequiredContribution: solveRequiredContribution, getInputs: getInputs, runMC: runMC, workerPlanLimit: workerPlanLimit, iraLimit: iraLimit, calculateLimits: calculateLimits, routeAmount: routeAmount, annualizedPay: annualizedPay, payBreakdown: payBreakdown, endingGoalNominal: endingGoalNominal, solveAffordableSpending: solveAffordableSpending, solveContributionForGoal: solveContributionForGoal, incomeSimFor: incomeSimFor, setViewMode: setViewMode, getViewMode: function () { return viewMode; }, ratesFor: ratesFor, getFundData: function () { return FUNDDATA; }, getLimits: function () { return LIMITS; }, applyFeed: applyFeed, validFeed: validFeed };
 
 init();
 </script>
 
-<footer class="nb-footer">
-    <p>A <strong>Northbrand Collective</strong> project &middot; <a href="https://northbrand.net">northbrand.net</a></p>
-    <p class="nb-footer-sub">Simulations based on VOO and VTI outcomes. Educational only, not financial advice.</p>
-</footer>
+</div><!-- /.shell-main -->
+
+<nav id="dock" aria-label="Sections">
+    <button type="button" class="dockbtn simple-only" data-target="answers">Answers</button>
+    <button type="button" class="dockbtn" data-target="plan">Plan</button>
+    <button type="button" class="dockbtn" data-target="outlook">Outlook</button>
+    <button type="button" class="dockbtn" data-target="income">Income</button>
+    <button type="button" class="dockbtn adv-only" data-target="risk">Risk</button>
+    <button type="button" class="dockbtn adv-only" data-target="strategy">Strategy</button>
+    <button type="button" class="dockbtn adv-only" data-target="details">Details</button>
+</nav>
+
+<script>
+    // Sylva shell view switching (added 2026-11-21): the sidebar and
+    // the phone dock swap the seven sections in place, exactly one
+    // view visible at a time, no reload. The view key also lands in
+    // the URL hash so a shared link can open a section directly. The
+    // available views follow the Simple / Advanced mode: Answers is
+    // Simple only; Risk Lab, Strategy, and Details are Advanced only;
+    // a mode switch that hides the current view moves to the first
+    // available one. Switching views fires a window resize so the
+    // charts re-render at full width in the newly shown view (they
+    // skip rendering while hidden). If this script never runs, the
+    // guard below removes the .shell class and every section shows.
+    (function () {
+        var body = document.body;
+        var views = Array.prototype.slice.call(document.querySelectorAll('section.view[data-view]'));
+        var btns = Array.prototype.slice.call(document.querySelectorAll('[data-target]'));
+        if (!views.length || !btns.length) { body.classList.remove('shell'); return; }
+        function available(key) {
+            var mode = body.getAttribute('data-mode') === 'advanced' ? 'advanced' : 'simple';
+            for (var i = 0; i < views.length; i++) {
+                var v = views[i];
+                if (v.getAttribute('data-view') !== key) continue;
+                if (v.classList.contains('adv-only') && mode !== 'advanced') return false;
+                if (v.classList.contains('simple-only') && mode !== 'simple') return false;
+                return true;
+            }
+            return false;
+        }
+        function firstAvailable() {
+            for (var i = 0; i < views.length; i++) {
+                var key = views[i].getAttribute('data-view');
+                if (available(key)) return key;
+            }
+            return views[0].getAttribute('data-view');
+        }
+        var current = null;
+        function activate(key, push) {
+            if (!available(key)) key = firstAvailable();
+            current = key;
+            views.forEach(function (v) { v.classList.toggle('active', v.getAttribute('data-view') === key); });
+            btns.forEach(function (b) {
+                var on = b.getAttribute('data-target') === key;
+                b.classList.toggle('active', on);
+                if (on) { b.setAttribute('aria-current', 'page'); } else { b.removeAttribute('aria-current'); }
+            });
+            if (push) {
+                try { history.replaceState(null, '', '#' + key); } catch (e) {}
+                window.scrollTo(0, 0);
+            }
+            requestAnimationFrame(function () { window.dispatchEvent(new Event('resize')); });
+        }
+        btns.forEach(function (b) {
+            b.addEventListener('click', function () { activate(b.getAttribute('data-target'), true); });
+        });
+        var fold = document.getElementById('foldBtn');
+        if (fold) {
+            fold.addEventListener('click', function () {
+                var folded = body.classList.toggle('nav-folded');
+                fold.setAttribute('aria-expanded', folded ? 'false' : 'true');
+                fold.innerHTML = folded ? '&#8250;' : '&#8249;';
+                requestAnimationFrame(function () { window.dispatchEvent(new Event('resize')); });
+            });
+        }
+        // The Simple / Advanced switch changes which views exist;
+        // follow it so the shell never sits on a hidden view.
+        new MutationObserver(function () {
+            if (current && !available(current)) activate(firstAvailable(), false);
+        }).observe(body, { attributes: true, attributeFilter: ['data-mode'] });
+        activate((location.hash || '').replace('#', '') || '', false);
+    })();
+</script>
+<script>
+/* ============================================================
+   HUB V4 BEHAVIOUR (added 2026-11-27) · presentation only.
+   Reads and writes no calculator state: it adds reveal classes,
+   positions the scroll-progress hairline where CSS scroll
+   timelines are missing, and feeds the glass light pool.
+   ============================================================ */
+(function () {
+    'use strict';
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* Progress hairline: JS fallback when CSS scroll-timeline is absent */
+    if (!window.CSS || !CSS.supports('animation-timeline: scroll()')) {
+        var bar = document.querySelector('.rc-progress');
+        if (bar) {
+            var onScroll = function () {
+                var h = document.documentElement;
+                var max = h.scrollHeight - h.clientHeight;
+                bar.style.transform = 'scaleX(' + (max > 0 ? (h.scrollTop / max) : 0) + ')';
+            };
+            addEventListener('scroll', onScroll, { passive: true });
+            onScroll();
+        }
+    }
+
+    /* Reveals: panels start hidden only under html.js (set in the head);
+       the observer reveals each once with a small stagger. Views that
+       are display:none simply reveal when they first become visible. */
+    var panels = Array.prototype.slice.call(document.querySelectorAll('.card, .answer-card'));
+    panels.forEach(function (el, idx) { el.style.setProperty('--i', Math.min(idx % 6, 5)); el.classList.add('rv'); });
+    if ('IntersectionObserver' in window && !reduced) {
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+                if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+            });
+        }, { threshold: 0.06, rootMargin: '0px 0px -4% 0px' });
+        panels.forEach(function (el) { io.observe(el); });
+        /* Fallback: anything already on screen after a beat reveals even
+           if the observer is slow, so first-screen answers never wait. */
+        setTimeout(function () {
+            panels.forEach(function (el) {
+                var r = el.getBoundingClientRect();
+                if (r.bottom > 0 && r.top < window.innerHeight) { el.classList.add('in'); io.unobserve(el); }
+            });
+        }, 1200);
+    } else {
+        panels.forEach(function (el) { el.classList.add('in'); });
+    }
+
+    /* Liquid glass light pool: pointer position becomes --mx / --my on
+       the glass surfaces. Pointer-fine devices only, never touch. */
+    if (!reduced && window.matchMedia && matchMedia('(pointer: fine)').matches) {
+        document.querySelectorAll('header, .card, .answer-card, .stat-box, .breakdown-box').forEach(function (el) {
+            el.addEventListener('pointermove', function (ev) {
+                var r = el.getBoundingClientRect();
+                if (!r.width || !r.height) return;
+                el.style.setProperty('--mx', ((ev.clientX - r.left) / r.width * 100).toFixed(1) + '%');
+                el.style.setProperty('--my', ((ev.clientY - r.top) / r.height * 100).toFixed(1) + '%');
+            });
+        });
+    }
+})();
+</script>
 </body>
 </html>
