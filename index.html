@@ -90,22 +90,6 @@
         }
         .nb-eyebrow { font-size: 11px; letter-spacing: 4px; text-transform: uppercase; color: var(--primary); font-weight: 700; margin-bottom: 4px; }
 
-        /* --- Sticky section navigation --- */
-        .secnav {
-            position: sticky; top: 0; z-index: 50;
-            background: var(--bg-color);
-            border-bottom: 1px solid var(--border);
-            max-width: 1200px; margin: 0 auto 18px auto;
-            display: flex; gap: 4px; padding: 6px 0;
-            overflow-x: auto; scrollbar-width: none;
-        }
-        .secnav::-webkit-scrollbar { display: none; }
-        .secnav a {
-            color: var(--text-muted); text-decoration: none; font-weight: 700; font-size: 0.9rem;
-            padding: 10px 12px; border-radius: 10px; white-space: nowrap; min-height: 44px;
-            display: flex; align-items: center;
-        }
-        .secnav a:hover, .secnav a:focus { color: var(--primary); background: var(--card-bg); }
 
         main { max-width: 1200px; margin: 0 auto; }
         section { scroll-margin-top: 70px; margin-bottom: 22px; }
@@ -160,6 +144,31 @@
            shell script wires them with no extra code. The row is
            .no-print, so the printed report never shows them. */
         .nextrow { display: flex; justify-content: flex-end; margin-top: 20px; }
+        /* Alignment spec for the path buttons (2026-12-16 fix): every
+           nextrow in every view shares one structure. The button's right
+           edge sits on the content column's right edge, the gap above it
+           is the row's 20px top margin, and the button is one size: a
+           shared 252px minimum width (the longest label, "Next: what
+           could go wrong?", measures about 235px) with centered text on
+           wide screens, and full column width on phone, matching the
+           full-width primary buttons in the Simple answer cards. */
+        .nextrow .btn { min-width: 252px; text-align: center; }
+        @media (max-width: 640px) { .nextrow .btn { width: 100%; min-width: 0; } }
+        /* The Simple mode gate sets every .simple-only element to
+           display:block !important, which flattened the Income row and
+           stranded its button at the left edge; restore the flex row for
+           the mode-gated nextrow (the same fix .planchips carries). */
+        body[data-mode="simple"] .nextrow.simple-only { display: flex !important; }
+        /* Gap compensation: a card's 16px bottom margin is trapped
+           inside a .plan-grid (grid items' margins cannot collapse
+           through the grid), so where a plan-grid is the last thing in
+           the view (Simple Plan, Advanced Outlook) the reader would see
+           16 + 20 = 36px above the button instead of 20px. Trim the
+           row's top margin by the trapped amount in exactly those two
+           mode and view pairs; everywhere else the preceding card or
+           stats-grid margin collapses with the 20px to a uniform 20px. */
+        body[data-mode="simple"] #plan .nextrow { margin-top: 4px; }
+        body[data-mode="advanced"] #outlook .nextrow { margin-top: 4px; }
 
         /* --- Beginner defaults layer --- */
         .guide-card { border-color: var(--primary); }
@@ -316,6 +325,121 @@
         .verdict-value { font-weight: 800; overflow-wrap: anywhere; }
         @media print { .verdict-strip, #scenarioCard { display: none !important; } }
 
+        /* --- Plain-language layer (preview build, 2026-12-16) ---
+           Verdict sentence, lifetime chart, income stack chart,
+           hero sliders, plain glosses, and the guided start.
+           Segment colors are muted data colors; the legend words
+           carry the meaning, never the color alone. */
+        :root {
+            --bad: #dc2626;
+            --seg-pre: #b8860b;
+            --seg-roth: #059669;
+            --seg-tax: #7c3aed;
+            --seg-hsa: #d97706;
+            --seg-ss: #5b7a99;
+            --seg-other: #9a7b4f;
+        }
+        [data-theme="dark"] {
+            --bad: #f87171;
+            --seg-pre: #c9a227;
+            --seg-roth: #34d399;
+            --seg-tax: #a78bfa;
+            --seg-hsa: #fbbf24;
+            --seg-ss: #7d99b8;
+            --seg-other: #bfa071;
+        }
+        .verdict-sentence { margin: 10px 2px 0; font-size: 1.02rem; font-weight: 600; line-height: 1.45; }
+        .verdict-sentence.vs-bad { color: var(--bad); }
+        .gloss { color: var(--text-main); font-weight: 600; }
+        .life-wrap { height: 250px; }
+        .stack-wrap { height: 230px; }
+        .life-line { fill: none; stroke: var(--primary); stroke-width: 2.5; stroke-linejoin: round; }
+        .life-area { fill: var(--primary); opacity: 0.13; }
+        .life-marker { stroke: var(--text-muted); stroke-width: 1.5; stroke-dasharray: 4 4; }
+        .life-dot { fill: var(--primary); }
+        .life-dot-bad { fill: var(--bad); }
+        .life-label { fill: var(--text-main); font-size: 11px; font-weight: 700; }
+        .life-label-bad { fill: var(--bad); font-size: 11px; font-weight: 700; }
+        .chart-facts { margin: 10px 0 0; font-size: 0.92rem; line-height: 1.5; color: var(--text-muted); }
+        .chart-facts strong { color: var(--text-main); }
+        .life-plain { margin: 6px 0 0; font-size: 0.92rem; line-height: 1.5; color: var(--text-main); }
+        .explain-list { margin: 2px 0 0; padding: 0; list-style: none; counter-reset: expstep; }
+        .explain-list li { counter-increment: expstep; position: relative; padding: 12px 0 12px 46px; border-top: 1px solid var(--border); line-height: 1.55; }
+        .explain-list li:first-child { border-top: 0; }
+        .explain-list li::before { content: counter(expstep); position: absolute; left: 0; top: 10px; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--primary); color: var(--primary); font-weight: 700; text-align: center; line-height: 28px; }
+        .explain-list li + li::after { content: "↓"; position: absolute; left: 15px; top: -10px; transform: translateX(-50%); font-size: 11px; color: var(--text-muted); background: var(--card-bg); padding: 0 3px; }
+        .seg-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; font-size: 0.88rem; }
+        .seg-key { display: inline-flex; gap: 7px; align-items: center; min-width: 0; }
+        .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; flex: none; }
+        .segpre { fill: var(--seg-pre); } .segroth { fill: var(--seg-roth); }
+        .segtax { fill: var(--seg-tax); } .seghsa { fill: var(--seg-hsa); }
+        .segss { fill: var(--seg-ss); } .segother { fill: var(--seg-other); }
+        .slider-block { margin-top: 16px; }
+        .slider-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+        .slider-head label { font-weight: 700; }
+        .slider-val { font-size: 1.35rem; font-weight: 800; white-space: nowrap; }
+        input[type="range"].hero-range { width: 100%; height: 36px; accent-color: var(--primary); cursor: pointer; }
+        /* Growth-path segmented control (preview build, 2026-12-16):
+           two renderings (hero card, guide step 5) of the one
+           income scenario choice, styled after the mode switch.
+           Plain words lead; the formal scenario name and its rate
+           ride along in the sub-line. */
+        .scen-block { margin-top: 18px; }
+        .scen-title { font-weight: 700; }
+        .scen-seg { display: flex; gap: 6px; background: var(--bg-color); border: 1px solid var(--border); border-radius: 14px; padding: 5px; margin-top: 8px; }
+        .scen-btn {
+            flex: 1 1 0; min-width: 0; min-height: 52px; border-radius: 10px; cursor: pointer;
+            border: 1px solid transparent; background: transparent; color: var(--text-main);
+            padding: 8px 7px; text-align: left; font: inherit;
+            transition: var(--dur-small) var(--ease-out-strong);
+        }
+        .scen-btn .scen-name { display: block; font-weight: 700; font-size: 0.92rem; line-height: 1.25; }
+        .scen-btn .scen-sub { display: block; color: var(--text-muted); font-size: 0.72rem; line-height: 1.35; margin-top: 2px; }
+        .scen-btn:hover { background: var(--border); }
+        .scen-btn[aria-pressed="true"] { background: var(--primary); color: #fff; }
+        .scen-btn[aria-pressed="true"] .scen-sub { color: inherit; opacity: 0.88; }
+        .scen-btn[aria-pressed="true"]:hover { background: var(--primary-hover); }
+        [data-theme="dark"] .scen-btn[aria-pressed="true"] { color: #14161c; }
+        .scen-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+        .guide-progress { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin: 0 0 10px; }
+        .guide-nav { display: flex; gap: 10px; align-items: center; margin-top: 16px; flex-wrap: wrap; }
+        .guide-nav .spacer { flex: 1; }
+        .guide-skip { background: none; border: none; color: var(--primary); font: inherit; font-size: 0.9rem; cursor: pointer; text-decoration: underline; padding: 6px 2px; }
+        .gstep[hidden] { display: none; }
+
+        /* --- Plan section chips (Simple only, preview layout pass) ---
+           A quiet jump row for the long Simple Plan view. It is a
+           static in-flow row, not sticky: the page's global
+           overflow-x guard on html and body makes position: sticky
+           inert everywhere on this page (verified with test
+           elements), and the shell already carries the persistent
+           navigation (sidebar and dock). The row scrolls to cards
+           inside the view; it never touches inputs, state, or the
+           URL hash (the shell owns the hash). */
+        .planchips {
+            display: flex; gap: 4px; padding: 5px; margin-bottom: 16px;
+            background: var(--bg-color); border: 1px solid var(--border);
+            border-radius: 999px; overflow-x: auto; scrollbar-width: none;
+        }
+        .planchips::-webkit-scrollbar { display: none; }
+        .planchip {
+            flex: 1 0 auto; min-height: 40px; padding: 8px 10px;
+            border: 1px solid transparent; border-radius: 999px;
+            background: transparent; color: var(--text-muted);
+            font: inherit; font-size: 0.88rem; font-weight: 700;
+            white-space: nowrap; cursor: pointer;
+        }
+        .planchip:hover { color: var(--primary); background: var(--card-bg); }
+        .planchip:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+        @media screen {
+            body[data-mode="simple"] .planchips { display: flex !important; }
+        }
+        .benefit-row { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 12px; }
+        .benefit-flex { display: flex; gap: 12px; flex-wrap: wrap; }
+        .benefit-flex .input-group { flex: 1 1 130px; min-width: 0; }
+        .benefit-row .b-remove { margin-bottom: 6px; }
+        @media print { .verdict-sentence { display: none !important; } }
+
         /* --- Saved scenarios (preview build, 2026-12-12) --- */
         .scenario-save-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
         .scenario-save-row input[type="text"] {
@@ -422,19 +546,15 @@
             .dual input[type="number"] { flex: 1 1 auto; width: 100%; min-width: 0; }
         }
 
-        /* --- Print: the report --- */
-        .print-summary { display: none; }
+        /* --- Print: the page itself --- */
         @media print {
             @page { margin: 0.5in; size: letter portrait; }
             body { background: white; color: black; font-size: 9pt; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; width: 100%; overflow: visible; }
-            header, .secnav, .no-print, #tooltip { display: none !important; }
+            header, .no-print, #tooltip { display: none !important; }
             main { max-width: 100%; }
             section { page-break-inside: avoid; }
             .card { border: none; box-shadow: none; padding: 0; margin-bottom: 20px; background: transparent; }
             .card-header { border-bottom: 1px solid #000; color: #000; font-size: 11pt; }
-            .print-summary { display: block; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #000; }
-            .print-summary h1 { font-size: 16pt; margin: 0 0 10px 0; font-family: Georgia, serif; }
-            .print-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; font-size: 10pt; }
             .stats-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
             .stat-box { border: 1px solid #ccc; padding: 6px; background: #fff !important; }
             .stat-box .value { font-size: 10pt; color: #000; }
@@ -735,9 +855,6 @@
     </div>
 </header>
 
-<!-- Print only summary header, filled by updateAll() -->
-<div class="print-summary" id="printSummary"></div>
-
 <!-- View mode switch: one shared set of inputs, two presentations.
      Simple shows the answers and the few inputs that drive them;
      Advanced shows every assumption, simulation, and table. -->
@@ -817,7 +934,7 @@
             <ul class="simple-tax-list">
                 <li>Withdrawals from traditional 401(k) and IRA accounts are taxed as income in the year they come out.</li>
                 <li>Qualified withdrawals from Roth accounts are not taxed.</li>
-                <li>Required minimum distributions (RMDs) force money out of traditional accounts from age 73, whether you need it or not.</li>
+                <li>Required withdrawals: from age 73, the IRS makes you take money out of traditional accounts every year (the required minimum distribution, or RMD), whether you need it or not.</li>
             </ul>
         </div>
     </div>
@@ -835,6 +952,181 @@
     <h2 class="section-title">Plan</h2>
     <p class="section-sub adv-only">Start with the household facts. You can stop after the first two cards and still get a complete result from Outlook and Income. Every setting is a number box: type the exact figure you want.</p>
     <p class="section-sub simple-only">Your numbers. Four quick things, and everything else is set for you: then see what they build, whether it lasts, and your plan at the end.</p>
+
+    <!-- Guided start and hero controls for the Simple view
+         (preview build, 2026-12-16). Both write into the same
+         Plan inputs the rest of the page uses; neither keeps
+         numbers of its own. -->
+    <div class="card guide-card no-print simple-only" id="buildGuide">
+        <div class="guide-kicker">Build my plan</div>
+        <h3>Five quick steps. No finance degree needed.</h3>
+        <p>Answer what you can. Anything you skip keeps a sensible starting value, and every number can be changed later.</p>
+        <p class="guide-progress" id="guideProgress">Step 1 of 5: How old are you</p>
+
+        <div class="gstep" data-gstep="1">
+            <div class="input-group">
+                <label for="gAge">Your age now</label>
+                <div class="dual">
+                    <span class="numwrap"><input type="number" id="gAge" min="20" max="70" step="1" value="40"><span class="unit">yrs</span></span>
+                </div>
+            </div>
+            <div class="input-group">
+                <label for="gPlanAge">Plan to age</label>
+                <div class="dual">
+                    <span class="numwrap"><input type="number" id="gPlanAge" min="75" max="105" step="1" value="95"><span class="unit">yrs</span></span>
+                </div>
+                <p class="help">How long the money has to last. 95 is a safe pick.</p>
+            </div>
+        </div>
+
+        <div class="gstep" data-gstep="2" hidden>
+            <div class="input-group">
+                <label for="gPayAmount">Gross pay (before taxes)</label>
+                <div class="dual">
+                    <span class="numwrap"><span class="unit">$</span><input type="number" id="gPayAmount" min="0" step="500" value="" placeholder="Optional"></span>
+                </div>
+                <p class="help">What you earn, before anything comes out. It guides the saving math and the pay comparisons; it is never sent anywhere.</p>
+            </div>
+            <div class="input-group">
+                <label for="gPayPeriod">That pay is</label>
+                <div class="dual">
+                    <select id="gPayPeriod">
+                        <option value="hourly">Per hour</option>
+                        <option value="monthly">Per month</option>
+                        <option value="annual" selected>Per year</option>
+                    </select>
+                </div>
+            </div>
+            <div class="input-group" id="gPayHoursGroup" hidden>
+                <label for="gPayHours">Hours you work each week</label>
+                <div class="dual">
+                    <span class="numwrap"><input type="number" id="gPayHours" min="0" max="168" step="0.5" value="40"><span class="unit">hrs</span></span>
+                </div>
+                <p class="help">Only used when your pay is per hour.</p>
+            </div>
+            <div class="input-group">
+                <label for="gSaveMonth">How much you save each month</label>
+                <div class="dual">
+                    <span class="numwrap"><span class="unit">$</span><input type="number" id="gSaveMonth" min="0" step="25" value="2542"></span>
+                </div>
+                <p class="help">Into a work plan, an IRA, or any investment account. This is the saving the plan counts on.</p>
+            </div>
+            <div class="input-group">
+                <label for="gSavedTotal">What you have saved so far, all together</label>
+                <div class="dual">
+                    <span class="numwrap"><span class="unit">$</span><input type="number" id="gSavedTotal" min="0" step="1000" value="528000"></span>
+                </div>
+                <p class="help">One total is fine here. For now it all counts as pre-tax savings, like a 401(k) or IRA. You can split it by kind of account in Advanced, under Plan.</p>
+            </div>
+        </div>
+
+        <div class="gstep" data-gstep="3" hidden>
+            <div class="input-group">
+                <label for="gRetireAge">Retire at age</label>
+                <div class="dual">
+                    <span class="numwrap"><input type="number" id="gRetireAge" min="25" max="100" step="1" value="65"><span class="unit">yrs</span></span>
+                </div>
+                <p class="help">The age you want to stop working.</p>
+            </div>
+        </div>
+
+        <div class="gstep" data-gstep="4" hidden>
+            <div class="input-group">
+                <label for="gSpend">What you will spend, per month</label>
+                <div class="dual">
+                    <span class="numwrap"><span class="unit">$</span><input type="number" id="gSpend" min="0" step="50" value="6667"></span>
+                </div>
+                <p class="help">Everything: housing, food, travel, all of it, in today's dollars.</p>
+            </div>
+        </div>
+
+        <div class="gstep" data-gstep="5" hidden>
+            <p class="help" style="margin-top:0;">Anything that pays you every month in retirement: Social Security, VA disability, a pension. Add one line for each. Leave this empty if you have none; that is fine.</p>
+            <div id="benefitRows"></div>
+            <button class="btn small" id="benefitAdd" type="button">Add a benefit</button>
+            <p class="help" id="benefitNote" style="margin-top:10px;"></p>
+            <p class="help" style="margin:14px 0 6px;">Here is your plan:</p>
+            <div class="scen-block" style="margin-top:6px;">
+                <div class="slider-head"><span class="scen-title" id="guideScenTitle">How fast will your savings grow?</span></div>
+                <div class="scen-seg" role="group" aria-labelledby="guideScenTitle">
+                    <button type="button" class="scen-btn" data-scen="con" aria-pressed="false"><span class="scen-name">Slow growth</span><span class="scen-sub">Conservative · <span data-scen-rate>7% a year</span></span></button>
+                    <button type="button" class="scen-btn" data-scen="mod" aria-pressed="true"><span class="scen-name">Steady growth</span><span class="scen-sub">Moderate · <span data-scen-rate>10% a year</span></span></button>
+                    <button type="button" class="scen-btn" data-scen="hist" aria-pressed="false"><span class="scen-name">Strong growth</span><span class="scen-sub">Optimistic · <span data-scen-rate>12.9% a year</span></span></button>
+                </div>
+                <p class="help">Pick your best guess and watch the plan below change. Strong growth is the Historical path in Advanced: the stock market's strong recent decades. None of these is a promise.</p>
+            </div>
+            <p class="verdict-sentence" data-verdict-sentence style="margin-top:0;"></p>
+            <div data-life-card>
+                <div class="chart-wrapper life-wrap">
+                    <svg class="life-chart" role="img" aria-label="Portfolio balance by age, from today through the end of the plan"></svg>
+                </div>
+                <p class="chart-facts" data-life-facts></p>
+                <p class="life-plain" data-life-plain></p>
+            </div>
+        </div>
+
+        <div class="guide-nav">
+            <button class="btn" id="guideBack" type="button">Back</button>
+            <button class="btn primary" id="guideNext" type="button">Next</button>
+            <button class="btn primary" id="guideDone" type="button" hidden>Done: show me my plan</button>
+            <span class="spacer"></span>
+            <button class="guide-skip" id="guideSkip" type="button">Skip, I know my way around</button>
+        </div>
+    </div>
+    <div class="card no-print simple-only" id="guideBar" hidden>
+        <div class="guide-nav" style="margin-top:0;">
+            <span>Want the guided version?</span>
+            <span class="spacer"></span>
+            <button class="btn small" id="guideOpen" type="button">Build my plan, step by step</button>
+        </div>
+    </div>
+
+    <nav class="planchips no-print simple-only" id="planChips" aria-label="On this page">
+        <button type="button" class="planchip" data-chip="guide">Build my plan</button>
+        <button type="button" class="planchip" data-chip="heroCard">Your result</button>
+        <button type="button" class="planchip" data-chip="explainCard">How it works</button>
+        <button type="button" class="planchip" data-chip="householdCard">Your numbers</button>
+    </nav>
+
+    <div class="card no-print simple-only" id="heroCard">
+        <div class="card-header">Your plan at a glance</div>
+        <p class="verdict-sentence" data-verdict-sentence style="margin-top:2px;"></p>
+        <div data-life-card>
+            <div class="chart-wrapper life-wrap">
+                <svg class="life-chart" role="img" aria-label="Portfolio balance by age, from today through the end of the plan"></svg>
+            </div>
+            <p class="chart-facts" data-life-facts></p>
+            <p class="life-plain" data-life-plain></p>
+        </div>
+        <div class="slider-block">
+            <div class="slider-head"><label for="slRetire">Retire at</label><span class="slider-val" id="slRetireVal">Age 65</span></div>
+            <input type="range" class="hero-range" id="slRetire" min="45" max="80" step="1" value="65" aria-describedby="slRetireVal">
+        </div>
+        <div class="slider-block">
+            <div class="slider-head"><label for="slSpend">Spend each month</label><span class="slider-val" id="slSpendVal">$6,667</span></div>
+            <input type="range" class="hero-range" id="slSpend" min="0" max="20000" step="50" value="6650" aria-describedby="slSpendVal">
+        </div>
+        <div class="slider-block">
+            <div class="slider-head"><label for="slSave">Save each month</label><span class="slider-val" id="slSaveVal">$2,542</span></div>
+            <input type="range" class="hero-range" id="slSave" min="0" max="10000" step="25" value="2550" aria-describedby="slSaveVal">
+        </div>
+        <div class="scen-block">
+            <div class="slider-head"><span class="scen-title" id="heroScenTitle">How fast will your savings grow?</span></div>
+            <div class="scen-seg" role="group" aria-labelledby="heroScenTitle">
+                <button type="button" class="scen-btn" data-scen="con" aria-pressed="false"><span class="scen-name">Slow growth</span><span class="scen-sub">Conservative · <span data-scen-rate>7% a year</span></span></button>
+                <button type="button" class="scen-btn" data-scen="mod" aria-pressed="true"><span class="scen-name">Steady growth</span><span class="scen-sub">Moderate · <span data-scen-rate>10% a year</span></span></button>
+                <button type="button" class="scen-btn" data-scen="hist" aria-pressed="false"><span class="scen-name">Strong growth</span><span class="scen-sub">Optimistic · <span data-scen-rate>12.9% a year</span></span></button>
+            </div>
+            <p class="help">Pick your best guess. You can change it any time and watch the plan move. Strong growth is the Historical path in Advanced: the stock market's strong recent decades. None of these is a promise.</p>
+        </div>
+        <p class="help">Drag a slider and watch the sentence and the line change. These are the same three numbers as the boxes below, just easier to grab.</p>
+    </div>
+
+    <div class="card no-print simple-only" id="explainCard">
+        <div class="card-header">How the Curator got this answer</div>
+        <ol class="explain-list" id="explainList"></ol>
+        <p class="help">Want every formula? Open Advanced and read the Method tab.</p>
+    </div>
 
     <div class="card guide-card no-print adv-only" id="guideCard">
         <div class="guide-layout">
@@ -904,6 +1196,7 @@
                 <div class="dual">
                     <span class="numwrap"><input type="number" id="planAgeN" min="75" max="105" step="1" value="95"><span class="unit">yrs</span></span>
                 </div>
+                <p class="help gloss">How long the plan has to last. Most people pick 95, to be safe.</p>
                 <p class="help">The age the plan must fund through. Longer is more conservative.</p>
             </div>
         </div>
@@ -922,6 +1215,7 @@
                 <div class="dual">
                     <span class="numwrap"><span class="unit">$</span><input type="number" id="currentBalance" min="0" step="1000" value="528000"></span>
                 </div>
+                <p class="help gloss">Everything you have saved for retirement, all added together.</p>
             </div>
 
             <div class="input-group">
@@ -929,6 +1223,7 @@
                 <div class="dual">
                     <span class="numwrap"><span class="unit">$</span><input type="number" id="annualContribution" min="0" step="500" value="30500"></span>
                 </div>
+                <p class="help gloss">What you put in each year while you are still working.</p>
                 <p class="help" id="taxRoomLine">2027 tax-advantaged room at the ages entered: $33,000 ($25,500 workplace plan + $7,500 IRA). Amounts above that are planned as taxable brokerage.</p>
             </div>
 
@@ -967,8 +1262,75 @@
             </div>
         </div>
 
+
+        <!-- Account buckets for the tax-aware withdrawal path
+             (preview build, 2026-12-15). The buckets are the split of
+             Current portfolio value: editing a bucket makes the total
+             their sum; editing the total rescales the buckets in
+             proportion. Visible in both modes; only the tax-aware
+             path in Income reads the split. -->
+        <div class="card" id="bucketCard">
+            <div class="card-header">Account mix for the tax-aware path</div>
+            <p class="card-subtitle">Where the portfolio sits, by tax treatment. The tax-aware path in Income withdraws from these accounts in a tax-aware order and computes the tax in full. Every other path on this page uses the portfolio total alone.</p>
+
+            <div class="input-group">
+                <label for="bucketPretaxN">Pre-tax (401(k), traditional IRA)</label>
+                <div class="dual">
+                    <span class="numwrap"><span class="unit">$</span><input type="number" id="bucketPretaxN" min="0" step="1000" value="528000"></span>
+                </div>
+                <p class="help gloss">401(k) and IRA money. Taxed when you take it out.</p>
+                <p class="help">Taxed as ordinary income when withdrawn. Required minimum distributions apply from age 73 or 75, by birth year.</p>
+            </div>
+
+            <div class="input-group">
+                <label for="bucketRothN">Roth (Roth 401(k), Roth IRA)</label>
+                <div class="dual">
+                    <span class="numwrap"><span class="unit">$</span><input type="number" id="bucketRothN" min="0" step="1000" value="0"></span>
+                </div>
+                <p class="help gloss">Money that comes out tax-free.</p>
+                <p class="help">Qualified withdrawals are tax-free, so the tax-aware path spends this after the low brackets are filled.</p>
+            </div>
+
+            <div class="input-group">
+                <label for="bucketTaxableN">Taxable brokerage</label>
+                <div class="dual">
+                    <span class="numwrap"><span class="unit">$</span><input type="number" id="bucketTaxableN" min="0" step="1000" value="0"></span>
+                </div>
+                <p class="help gloss">A regular investment account. Only the growth is taxed.</p>
+                <p class="help">Only the gain over your cost basis is taxed when you sell.</p>
+            </div>
+
+            <div class="input-group">
+                <label for="bucketBasisN">Cost basis of the taxable account</label>
+                <div class="dual">
+                    <span class="numwrap"><span class="unit">$</span><input type="number" id="bucketBasisN" min="0" step="1000" value="0"></span>
+                </div>
+                <p class="help gloss">What you paid in, before growth. Only the part above this is taxed.</p>
+                <p class="help">What you paid in, before growth. The taxable share of each withdrawal is the part above this basis.</p>
+            </div>
+
+            <div class="input-group">
+                <label for="bucketHsaN">HSA</label>
+                <div class="dual">
+                    <span class="numwrap"><span class="unit">$</span><input type="number" id="bucketHsaN" min="0" step="1000" value="0"></span>
+                </div>
+                <p class="help gloss">Health savings. Tax-free for medical costs.</p>
+                <p class="help">Modeled as tax-free, on the assumption it goes to qualified medical spending.</p>
+            </div>
+
+            <div class="input-group">
+                <label for="stateTaxN">State income tax rate (tax-aware path)</label>
+                <div class="dual">
+                    <span class="numwrap"><input type="number" id="stateTaxN" min="0" max="15" step="0.25" value="0"><span class="unit">%</span></span>
+                </div>
+                <p class="help">One flat rate on the year's taxable income, Texas is 0. Only the tax-aware path uses it.</p>
+            </div>
+
+            <p class="card-note">How the split and the total stay in step: editing any bucket makes the buckets the source, and Current portfolio value becomes their sum. Editing Current portfolio value rescales every bucket in proportion, and the cost basis rescales with the taxable account. Until you split anything, the whole portfolio counts as pre-tax.</p>
+        </div>
+
         <div class="card" id="spendingCard">
-            <div class="card-header">Retirement spending and income</div>
+            <div class="card-header">Step 3: Retirement spending and income</div>
             <p class="card-subtitle adv-only">Advanced settings. The defaults below drive the plan until you choose to change them.</p>
             <p class="card-subtitle simple-only">What retirement should cost each year, and what Social Security covers each month.</p>
             <div class="card-actions advanced-actions adv-only">
@@ -984,6 +1346,7 @@
                 <div class="dual">
                     <span class="numwrap"><span class="unit">$</span><input type="number" id="spendingN" min="0" step="100" value="80000"></span>
                 </div>
+                <p class="help gloss">What you want to live on each year in retirement.</p>
                 <p class="help">In today's dollars. The simulators raise it with inflation each year of retirement.</p>
             </div>
 
@@ -992,6 +1355,7 @@
                 <div class="dual">
                     <span class="numwrap"><span class="unit">$</span><input type="number" id="ssN" min="0" step="50" value="2500"></span>
                 </div>
+                <p class="help gloss">Your monthly check from Social Security in retirement.</p>
                 <p class="help">In today's dollars, household total. Your estimate from ssa.gov works here.</p>
             </div>
 
@@ -1020,6 +1384,15 @@
             </div>
 
             <div class="input-group adv-only">
+                <label for="otherCat">Other guaranteed income is taxed as</label>
+                <select id="otherCat">
+                    <option value="pension" selected>Pension or annuity (taxed as ordinary income)</option>
+                    <option value="taxfree">Tax-free (for example VA disability)</option>
+                </select>
+                <p class="help">Only the tax-aware path in Income uses this. Social Security is always taxed there under its own phase-in rules; every other path on this page treats guaranteed income the same either way.</p>
+            </div>
+
+            <div class="input-group adv-only">
                 <label for="wrN">Withdrawal rate for income estimates</label>
                 <div class="dual">
                     <span class="numwrap"><input type="number" id="wrN" min="2" max="8" step="0.1" value="4"><span class="unit">%</span></span>
@@ -1032,7 +1405,7 @@
                 <div class="dual">
                     <span class="numwrap"><input type="number" id="taxN" min="0" max="40" step="0.5" value="0"><span class="unit">%</span></span>
                 </div>
-                <p class="help">One flat rate, applied simply: when it is above zero, the income simulator and Monte Carlo withdraw extra so the after-tax amount still covers the part of spending that guaranteed income does not. Only that portfolio-funded part is grossed up, by 1 divided by (1 minus the rate); guaranteed income itself is not grossed up. Zero counts no tax on withdrawals. No brackets, no state tax, no account types.</p>
+                <p class="help">One flat rate, applied simply: when it is above zero, the income simulator and Monte Carlo withdraw extra so the after-tax amount still covers the part of spending that guaranteed income does not. Only that portfolio-funded part is grossed up, by 1 divided by (1 minus the rate); guaranteed income itself is not grossed up. Zero counts no tax on withdrawals. No brackets, no state tax, no account types. Monte Carlo and the Historical path keep using this flat rate; the tax-aware path in Income computes taxes in full instead, from the account mix in Plan.</p>
             </div>
 
             <div class="input-group">
@@ -1047,7 +1420,7 @@
         </div>
 
         <div class="card adv-only" id="assumptionsCard">
-            <div class="card-header">Assumptions and risk</div>
+            <div class="card-header">Step 4: Assumptions and risk</div>
             <p class="card-subtitle">Advanced settings. The defaults below drive the risk results until you choose to change them.</p>
             <div class="card-actions advanced-actions adv-only">
                 <span class="badge" id="assumptionsBadge">Defaults set</span>
@@ -1158,6 +1531,16 @@
         <span class="verdict-item"><span class="verdict-label">Funded through</span><span class="verdict-value" data-verdict-through>Checking</span></span>
         <span class="verdict-item"><span class="verdict-label">Monte Carlo</span><span class="verdict-value" data-verdict-mc>Not run yet</span></span>
     </div>
+    <p class="verdict-sentence" data-verdict-sentence></p>
+
+    <div class="card adv-only" data-life-card>
+        <div class="card-header">Your money over your whole life</div>
+        <p class="table-explainer">One line for the whole plan: it climbs while you save, then comes down as you spend it. The markers name the two moments that matter.</p>
+        <div class="chart-wrapper life-wrap">
+            <svg class="life-chart" role="img" aria-label="Portfolio balance by age, from today through the end of the plan"></svg>
+        </div>
+        <p class="chart-facts" data-life-facts></p>
+    </div>
 
     <div class="stats-grid">
         <div class="stat-box highlight">
@@ -1227,7 +1610,7 @@
 
     <div class="plan-grid adv-only">
         <div class="card">
-            <div class="card-header">Goal tools</div>
+            <div class="card-header">Goal checks</div>
             <div class="breakdown-box">
                 <div class="breakdown-row"><span class="bd-label">Financial Independence age (Moderate)</span><span class="bd-val" id="fiAge">Not in horizon</span></div>
                 <div class="breakdown-row"><span class="bd-label">Coast number needed today</span><span class="bd-val" id="coastNeed">$0</span></div>
@@ -1256,7 +1639,7 @@
             <div style="margin-top:12px;">
                 <button class="btn primary" id="setRequiredBtn" type="button">Set annual investment to the required amount</button>
             </div>
-            <p class="card-note">The required amount comes from the Goal tools solver under the Moderate path. Setting it changes only the annual investment in Step 2.</p>
+            <p class="card-note">The required amount comes from the Goal checks solver under the Moderate path. Setting it changes only the annual investment in Step 2.</p>
         </div>
     </div>
     <div class="nextrow no-print">
@@ -1280,6 +1663,7 @@
         <span class="verdict-item"><span class="verdict-label">Funded through</span><span class="verdict-value" data-verdict-through>Checking</span></span>
         <span class="verdict-item"><span class="verdict-label">Monte Carlo</span><span class="verdict-value" data-verdict-mc>Not run yet</span></span>
     </div>
+    <p class="verdict-sentence" data-verdict-sentence></p>
 
     <div class="card">
         <div class="card-header">Income and longevity simulator</div>
@@ -1326,7 +1710,37 @@
         </div>
         <div id="incomeMilestones" class="adv-only"></div>
         <p class="card-note simple-only">This follows your money year by year after retirement, using your spending and Social Security.</p>
-        <p class="card-note adv-only">Timing, stated plainly: each year the net need (spending minus guaranteed income) leaves the portfolio at the start of the year, then what remains grows for the year. If guaranteed income beats spending, the surplus is added to the portfolio instead. The market drop setting, when above zero, lands once before the first retirement year. Full year by year numbers are under Details.</p>
+        <p class="card-note adv-only">Timing, stated plainly: each year the net need (spending minus guaranteed income) leaves the portfolio at the start of the year, then what remains grows for the year. If guaranteed income beats spending, the surplus is added to the portfolio instead. The market drop setting, when above zero, lands once before the first retirement year. Full year by year numbers are under Details. Taxes in this simulator are estimated with the flat withdrawal tax rate in Plan; the tax-aware path below computes taxes in full, account by account.</p>
+    </div>
+
+    <div class="card adv-only" id="stackCard">
+        <div class="card-header">Where the money comes from, year by year</div>
+        <p class="table-explainer">Each bar is one year of retirement, built from the same rows as the tax-aware table above. The stack shows which pocket each year's money comes out of, in the order the tax-aware path spends it.</p>
+        <p class="chart-facts" id="stackHeadline" style="margin:0 0 4px;"></p>
+        <div class="chart-wrapper stack-wrap">
+            <svg id="stackChart" role="img" aria-label="Retirement income by source, one stacked bar per year"></svg>
+        </div>
+        <div class="seg-legend" aria-label="What the colors mean">
+            <span class="seg-key"><span class="swatch" style="background:var(--seg-pre)"></span>From savings taxed later (401(k), IRA)</span>
+            <span class="seg-key"><span class="swatch" style="background:var(--seg-roth)"></span>From Roth (never taxed)</span>
+            <span class="seg-key"><span class="swatch" style="background:var(--seg-tax)"></span>From regular investments (only the growth is taxed)</span>
+            <span class="seg-key"><span class="swatch" style="background:var(--seg-hsa)"></span>From health savings (tax-free for medical costs)</span>
+            <span class="seg-key"><span class="swatch" style="background:var(--seg-ss)"></span>Social Security</span>
+            <span class="seg-key"><span class="swatch" style="background:var(--seg-other)"></span>Pension and other income</span>
+        </div>
+        <p class="card-note" id="stackRmdNote"></p>
+    </div>
+    <div class="card adv-only" id="taxPathCard">
+        <div class="card-header">Tax-aware withdrawal path</div>
+        <p class="table-explainer">The same retirement as the simulator above, rerun account by account from the account mix in Plan, with taxes computed in full each year: the required withdrawal first (the RMD, the amount the IRS makes you take out of pre-tax accounts), then pre-tax withdrawals sized to fill the standard deduction and the 12% bracket, then Roth, then taxable (only the gain is taxed), then HSA, then more pre-tax. Social Security is taxed under the provisional income phase-in. Monte Carlo and the Historical path do not run this engine: their taxes stay estimated with the flat withdrawal tax rate in Plan.</p>
+        <div class="breakdown-box" id="taxPathBox"></div>
+        <div class="table-container">
+            <table id="taxTable">
+                <thead><tr><th>Age</th><th>RMD</th><th>Pre-tax</th><th>Roth</th><th>Taxable</th><th>HSA</th><th>Taxable income</th><th>Federal tax</th><th>State tax</th><th>Eff. rate</th><th>Ending balance</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        <p class="card-note">Withdrawal columns are gross amounts by account, before the year's tax is paid out of them. The Pre-tax column excludes the RMD column. The method notes in Details carry the tables, the full withdrawal order, and what this engine leaves out.</p>
     </div>
 
     <div class="card adv-only" id="spendDownCard">
@@ -1336,7 +1750,7 @@
         <div style="margin-top:12px;">
             <button class="btn primary" id="spendDownBtn" type="button">Use this spending</button>
         </div>
-        <p class="card-note">Room above the goal can also mean saving less or retiring earlier. The Goal tools and What-if sections can show those sides.</p>
+        <p class="card-note">Room above the goal can also mean saving less or retiring earlier. The Goal checks and What-if sections can show those sides.</p>
     </div>
     <div class="nextrow no-print simple-only">
         <button type="button" class="btn primary" data-target="answers">Next: what do I do now?</button>
@@ -1361,6 +1775,7 @@
         <span class="verdict-item"><span class="verdict-label">Funded through</span><span class="verdict-value" data-verdict-through>Checking</span></span>
         <span class="verdict-item"><span class="verdict-label">Monte Carlo</span><span class="verdict-value" data-verdict-mc>Not run yet</span></span>
     </div>
+    <p class="verdict-sentence" data-verdict-sentence></p>
 
     <div class="card">
         <div class="card-header">Monte Carlo simulation</div>
@@ -1389,7 +1804,7 @@
         <div class="chart-wrapper">
             <svg id="mcChart" preserveAspectRatio="none" role="img" aria-label="Monte Carlo percentile band chart"></svg>
         </div>
-        <p class="card-note">The shaded band is the middle 80 percent of paths (10th to 90th percentile); the line is the median. Changing any input marks these results stale rather than silently rerunning. A plan can also succeed too well: a very large projected leftover usually means room to spend more, save less, or retire sooner, and the Spend-down check in Income puts a number on it.</p>
+        <p class="card-note">The shaded band is the middle 80 percent of paths (10th to 90th percentile); the line is the median. Changing any input marks these results stale rather than silently rerunning. A plan can also succeed too well: a very large projected leftover usually means room to spend more, save less, or retire sooner, and the Spend-down check in Income puts a number on it. Taxes in the Monte Carlo paths are estimated with the flat withdrawal tax rate in Plan; the year-by-year tax-aware path in Income computes taxes in full.</p>
     </div>
 
     <div class="card">
@@ -1564,6 +1979,17 @@
                     <li>Withdrawal tax, when set above zero in Plan: only the portfolio-funded part of each year's net need is grossed up, by 1 divided by (1 minus the rate), so the after-tax withdrawal still covers the need. Guaranteed income is not grossed up, which is a simplification: in real life some guaranteed income is taxed too. The Monte Carlo retirement years apply the same gross-up. Nothing else about taxes is modeled: no brackets, no capital gains treatment, no state tax, no difference between traditional and Roth accounts.</li>
                     <li>The market drop setting is applied once, before the first retirement year. A portfolio that cannot cover a year's net withdrawal is marked depleted at that age.</li>
                 </ul>
+                <h4>Tax-aware withdrawal path (preview)</h4>
+                <ul>
+                    <li>The Income section also runs a second retirement engine over the account mix in Plan (pre-tax, Roth, taxable with its cost basis, and HSA). It uses the same timing as the income simulator: the year's need leaves at the start of the year, then what remains grows at the selected scenario return. The market drop, when set, lands once before the first retirement year.</li>
+                    <li>Accumulation for that path reuses the page's own engine: the portfolio total at retirement comes from the same monthly accumulation, and each account scales by the same factor, so the split you entered survives to retirement unchanged. The taxable cost basis scales with the taxable account. If the current portfolio is zero and only contributions build it, the whole amount counts as pre-tax.</li>
+                    <li>Withdrawal order each year: (1) the required minimum distribution, (2) more pre-tax withdrawals until ordinary income reaches the standard deduction plus the top of the 12% bracket, (3) Roth, (4) taxable, (5) HSA, (6) more pre-tax, and (7) anything left, from the remaining accounts, as a fallback. Withdrawals grow during the year only as needed: the engine solves for the gross withdrawal whose after-tax amount covers the year's spending need, so a forced RMD above the need has its after-tax remainder reinvested into the taxable account instead of vanishing.</li>
+                    <li>Required minimum distributions start at age 75 for anyone born in 1960 or later, and at 73 for earlier birth years (SECURE 2.0), using the IRS Uniform Lifetime Table on the pre-tax balance at the start of the year. The bracket fill targets ordinary income before the Social Security phase-in is applied, a small approximation kept for simplicity.</li>
+                    <li>Tax tables: the planning tables are the latest published IRS figures carried as the 2027 table (standard deduction $32,200 married filing jointly and $16,100 single; the married brackets run 10% to $24,800, 12% to $100,800, 22% to $211,400, 24% to $403,550, 32% to $512,450, 35% to $768,700, then 37%; single thresholds are the published single figures). Bracket thresholds, the standard deduction, and the capital gains thresholds are indexed by your inflation setting each year after 2027, the way the law indexes them. The Social Security thresholds ($32,000 and $44,000 married, $25,000 and $34,000 single) are fixed by law and are not indexed.</li>
+                    <li>Social Security is taxed under the provisional income formula: half the benefit plus other income is measured against the thresholds, and 0%, up to 50%, or up to 85% of the benefit becomes taxable. Other guaranteed income is taxed by the category chosen in Plan: pension or annuity counts in full as ordinary income; tax-free income (VA disability is the case in mind) is excluded. Capital gains are taxed in the 0%, 15%, and 20% tiers stacked on top of ordinary income. The state rate, when set, is one flat rate on the year's taxable income.</li>
+                    <li>Known simplifications: no IRMAA surcharges, no extra standard deduction at 65, no net investment income tax, no Roth five-year or age 59 and a half ordering rules beyond a 10% penalty on pre-tax fallback withdrawals before 59 and a half, no deduction phaseouts, and one flat state rate with no state-specific rules. Filing status follows the Plan setting: the two married statuses use the joint tables, and Single uses the single tables.</li>
+                    <li>Monte Carlo and the Historical path do not run this engine. Their taxes stay estimated with the flat withdrawal tax rate in Plan, and their results are labeled that way where they appear.</li>
+                </ul>
                 <h4>Spend-down goal</h4>
                 <ul>
                     <li>The leave-behind goal is entered in today's dollars. For comparison with the simulator, it is converted to nominal dollars at the plan-through age by multiplying by (1 + inflation) raised to the total years from today through that age.</li>
@@ -1577,7 +2003,7 @@
                 </ul>
                 <h4>What is not modeled</h4>
                 <ul>
-                    <li>Taxes beyond the single flat withdrawal rate in Plan (no brackets, capital gains tiers, or state tax), fees beyond the funds' own expense ratios, how a Social Security claiming age would change the monthly amount, healthcare shocks, long term care, irregular large expenses, pensions that do not keep up with inflation, and changing your plan mid-course. If those matter to your household, enter their cost in spending or guaranteed income, or talk with a qualified professional.</li>
+                    <li>Taxes beyond the flat rate in the Monte Carlo and Historical paths, and beyond the tax-aware path's stated simplifications (no IRMAA, no extra deduction at 65, no Roth five-year rules, one flat state rate only), fees beyond the funds' own expense ratios, how a Social Security claiming age would change the monthly amount, healthcare shocks, long term care, irregular large expenses, pensions that do not keep up with inflation, and changing your plan mid-course. If those matter to your household, enter their cost in spending or guaranteed income, or talk with a qualified professional.</li>
                 </ul>
             </div>
         </div>
@@ -1598,7 +2024,7 @@
      7. Rendering (stats, tables, milestones, breakdown)
      8. Charts (accumulation, income, Monte Carlo band)
      9. Monte Carlo simulation
-    10. Tabs, theme, print summary, offline download, init
+    10. Tabs, theme, offline download, init
    ============================================================ */
 
 /* ---------- 1. MODEL CONSTANTS: changeable values live here ---------- */
@@ -1760,7 +2186,17 @@ const DEFAULTS = {
     incomeScenario: 'mod',
     targetManual: false,
     fund: 'core',
-    taxRate: 0
+    taxRate: 0,
+    // Account buckets for the tax-aware path (preview build,
+    // 2026-12-15). At defaults the whole portfolio is pre-tax, so
+    // the split sums to the default balance and nothing else moves.
+    pretax: 528000,
+    roth: 0,
+    taxable: 0,
+    basis: 0,
+    hsa: 0,
+    stateTax: 0,
+    otherCat: 'pension'
 };
 
 const STATE = {
@@ -1770,6 +2206,7 @@ const STATE = {
     withdrawalRate: 0.04,
     mcRan: false,
     mcStale: false,
+    bucketsManual: false, // a bucket field was edited by hand (preview build, 2026-12-15)
     mcSuccessText: 'Not run yet',
     last: null // last computed bundle, reused by chart re-renders on resize
 };
@@ -1784,7 +2221,8 @@ const NUMBER_INPUTS = [
     'ageNum', 'yearsNum', 'spouseAgeN', 'planAgeN',
     'currentBalance', 'annualContribution', 'contribIncN',
     'spendingN', 'ssN', 'ssStartN', 'otherIncN', 'otherStartN', 'wrN', 'legacyN', 'taxN',
-    'inflN', 'planRetN', 'volN', 'dropN', 'targetN'
+    'inflN', 'planRetN', 'volN', 'dropN', 'targetN',
+    'bucketPretaxN', 'bucketRothN', 'bucketTaxableN', 'bucketBasisN', 'bucketHsaN', 'stateTaxN'
 ];
 
 function clampTo(el, v) {
@@ -1792,6 +2230,42 @@ function clampTo(el, v) {
     if (!isNaN(min) && v < min) v = min;
     if (!isNaN(max) && v > max) v = max;
     return v;
+}
+
+/* Bucket and total link (preview build, 2026-12-15): the buckets
+   are the split of Current portfolio value. Editing a bucket makes
+   the total their sum; editing the total rescales every bucket in
+   proportion, with the cost basis rescaling alongside the taxable
+   account and any rounding remainder landing in pre-tax. */
+const BUCKET_SUM_IDS = ['bucketPretaxN', 'bucketRothN', 'bucketTaxableN', 'bucketHsaN'];
+function bucketSum() {
+    return BUCKET_SUM_IDS.reduce(function (sum, id) { return sum + numVal(id, 0); }, 0);
+}
+function syncBucketLink(changedId) {
+    if (BUCKET_SUM_IDS.indexOf(changedId) >= 0 || changedId === 'bucketBasisN') {
+        STATE.bucketsManual = true;
+        setNumberValue('currentBalance', bucketSum());
+        return;
+    }
+    if (changedId !== 'currentBalance') return;
+    const total = numVal('currentBalance', 0);
+    const current = bucketSum();
+    if (current > 0) {
+        const f = total / current;
+        BUCKET_SUM_IDS.forEach(function (id) { setNumberValue(id, Math.round(numVal(id, 0) * f)); });
+        setNumberValue('bucketBasisN', Math.round(numVal('bucketBasisN', 0) * f));
+        const drift = total - bucketSum();
+        if (drift !== 0) setNumberValue('bucketPretaxN', Math.max(0, numVal('bucketPretaxN', 0) + drift));
+    } else {
+        setNumberValue('bucketPretaxN', total);
+        setNumberValue('bucketRothN', 0);
+        setNumberValue('bucketTaxableN', 0);
+        setNumberValue('bucketBasisN', 0);
+        setNumberValue('bucketHsaN', 0);
+    }
+    if (numVal('bucketBasisN', 0) > numVal('bucketTaxableN', 0)) {
+        setNumberValue('bucketBasisN', numVal('bucketTaxableN', 0));
+    }
 }
 
 function bindNumbers() {
@@ -1803,6 +2277,7 @@ function bindNumbers() {
             if (isNaN(v)) return;
             num.dataset.committed = String(v);
             if (id === 'targetN') markTargetManual();
+            syncBucketLink(id);
             // Planning return and volatility follow the selected fund
             // until the user types their own; typing marks them manual,
             // the same derived-versus-manual pattern as the target.
@@ -1822,10 +2297,12 @@ function bindNumbers() {
             v = clampTo(num, v);
             num.value = v;
             num.dataset.committed = String(v);
+            syncBucketLink(id);
             updateAll();
         });
     });
     document.getElementById('filingStatus').addEventListener('change', updateAll);
+    document.getElementById('otherCat').addEventListener('change', updateAll);
     document.getElementById('payAmount').addEventListener('input', updateAll);
     document.getElementById('payAmount').addEventListener('change', updateAll);
     document.getElementById('payPeriod').addEventListener('change', updateAll);
@@ -1883,6 +2360,13 @@ function applyDefaults(scope) {
         document.getElementById('payAmount').value = DEFAULTS.payAmount;
         document.getElementById('payPeriod').value = DEFAULTS.payPeriod;
         document.getElementById('payHours').value = DEFAULTS.payHours;
+        setNumberValue('bucketPretaxN', DEFAULTS.pretax);
+        setNumberValue('bucketRothN', DEFAULTS.roth);
+        setNumberValue('bucketTaxableN', DEFAULTS.taxable);
+        setNumberValue('bucketBasisN', DEFAULTS.basis);
+        setNumberValue('bucketHsaN', DEFAULTS.hsa);
+        setNumberValue('stateTaxN', DEFAULTS.stateTax);
+        STATE.bucketsManual = false;
     }
     if (scope === 'all' || scope === 'spending') {
         setNumberValue('spendingN', DEFAULTS.spending);
@@ -1893,6 +2377,7 @@ function applyDefaults(scope) {
         setNumberValue('wrN', DEFAULTS.wr);
         setNumberValue('legacyN', DEFAULTS.legacyGoal);
         setNumberValue('taxN', DEFAULTS.taxRate);
+        document.getElementById('otherCat').value = DEFAULTS.otherCat;
     }
     if (scope === 'all' || scope === 'assumptions') {
         // A full restore also returns the core fund to the combined
@@ -2140,7 +2625,14 @@ function getInputs() {
         target: numVal('targetN', 0),
         scenario: document.getElementById('incomeScenario').value,
         fund: (document.getElementById('fundSel') || {}).value || 'core',
-        taxRate: numVal('taxN', 0) / 100
+        taxRate: numVal('taxN', 0) / 100,
+        pretax: numVal('bucketPretaxN', 0),
+        roth: numVal('bucketRothN', 0),
+        taxable: numVal('bucketTaxableN', 0),
+        basis: numVal('bucketBasisN', 0),
+        hsa: numVal('bucketHsaN', 0),
+        stateTaxRate: numVal('stateTaxN', 0) / 100,
+        otherCat: (document.getElementById('otherCat') || {}).value || 'pension'
     };
 }
 
@@ -2781,6 +3273,297 @@ function incomeSimFor(inp, scenarioKey, overrides) {
     });
 }
 
+/* ---------- 5b. Tax-aware withdrawal path (preview build, 2026-12-15) ----------
+   A second retirement engine over the account mix in Plan. The
+   approach (account buckets, a fixed tax-aware withdrawal order,
+   inflation-indexed tables, the Social Security provisional income
+   phase-in) follows the design of mjcrepeau/retirement-planner,
+   scouted Dec 15, 2026; the tables are IRS-published figures and no
+   code is copied from it. Monte Carlo and the Historical path do NOT
+   run this engine: they keep the flat withdrawal tax rate, and say
+   so where their results appear. */
+
+// The planning tables: the latest published IRS figures (tax year
+// 2026, Rev. Proc. 2025-32) carried as the 2027 planning table, then
+// indexed by the plan's inflation setting each year after 2027, the
+// way the law indexes them. The Social Security thresholds are fixed
+// by law and are never indexed. CHANGE-ME: when the IRS publishes
+// the real 2027 figures, update them here and in the method notes.
+const TAX_PLANNING_YEAR = 2027;
+const TAX_TABLES = {
+    mfj: {
+        stdDeduction: 32200,
+        brackets: [[0, 0.10], [24800, 0.12], [100800, 0.22], [211400, 0.24], [403550, 0.32], [512450, 0.35], [768700, 0.37]],
+        gainsThresholds: [98900, 613700],
+        ssThresholds: [32000, 44000]
+    },
+    single: {
+        stdDeduction: 16100,
+        brackets: [[0, 0.10], [12400, 0.12], [50400, 0.22], [105700, 0.24], [201775, 0.32], [256225, 0.35], [640600, 0.37]],
+        gainsThresholds: [49450, 545500],
+        ssThresholds: [25000, 34000]
+    }
+};
+
+// IRS Uniform Lifetime Table (2022 revision): the divisor for each
+// age. Ages past the table use the last factor.
+const ULT_FACTORS = { 72: 27.4, 73: 26.5, 74: 25.5, 75: 24.6, 76: 23.7, 77: 22.9, 78: 22.0, 79: 21.1, 80: 20.2, 81: 19.4, 82: 18.5, 83: 17.7, 84: 16.8, 85: 16.0, 86: 15.2, 87: 14.4, 88: 13.7, 89: 12.9, 90: 12.2, 91: 11.5, 92: 10.8, 93: 10.1, 94: 9.5, 95: 8.9, 96: 8.4, 97: 7.8, 98: 7.3, 99: 6.8, 100: 6.4, 101: 6.0, 102: 5.6, 103: 5.2, 104: 4.9, 105: 4.6, 106: 4.3, 107: 4.1, 108: 3.9, 109: 3.7, 110: 3.5, 111: 3.4, 112: 3.3, 113: 3.1, 114: 3.0, 115: 2.9, 116: 2.8, 117: 2.7, 118: 2.6, 119: 2.5, 120: 2.0 };
+
+// SECURE 2.0: RMDs start at 75 for anyone born in 1960 or later,
+// at 73 for earlier birth years.
+function rmdStartAgeFor(birthYear) { return birthYear >= 1960 ? 75 : 73; }
+
+function taxTablesFor(statusKey, year, inflation) {
+    const base = TAX_TABLES[statusKey] || TAX_TABLES.mfj;
+    const f = Math.pow(1 + inflation, Math.max(0, year - TAX_PLANNING_YEAR));
+    return {
+        stdDeduction: base.stdDeduction * f,
+        brackets: base.brackets.map(function (b) { return [b[0] * f, b[1]]; }),
+        gainsThresholds: base.gainsThresholds.map(function (v) { return v * f; }),
+        ssThresholds: base.ssThresholds
+    };
+}
+
+function ordinaryTaxOn(taxable, brackets) {
+    let tax = 0;
+    for (let i = 0; i < brackets.length; i++) {
+        const lo = brackets[i][0];
+        const hi = i + 1 < brackets.length ? brackets[i + 1][0] : Infinity;
+        if (taxable > lo) tax += (Math.min(taxable, hi) - lo) * brackets[i][1];
+    }
+    return tax;
+}
+
+// One year's federal and state tax. `ordinary` excludes Social
+// Security (it holds pensions, pre-tax withdrawals, and RMDs);
+// `gains` is the taxable part of taxable-account withdrawals.
+// Returns the tax, the taxable share of the benefit, the taxable
+// income, and the effective rate on the year's gross income.
+function computeYearTax(o) {
+    const T = taxTablesFor(o.statusKey, o.year, o.inflation);
+    const provisional = o.ordinary + o.gains + 0.5 * o.ssBenefit;
+    const t1 = T.ssThresholds[0], t2 = T.ssThresholds[1];
+    let taxableSS = 0;
+    if (o.ssBenefit > 0) {
+        if (provisional > t2) {
+            taxableSS = Math.min(0.85 * o.ssBenefit,
+                0.85 * (provisional - t2) + Math.min(0.5 * o.ssBenefit, 0.5 * (t2 - t1)));
+        } else if (provisional > t1) {
+            taxableSS = Math.min(0.5 * o.ssBenefit, 0.5 * (provisional - t1));
+        }
+    }
+    const ordinaryTotal = o.ordinary + taxableSS;
+    const taxableOrdinary = Math.max(0, ordinaryTotal - T.stdDeduction);
+    const taxableGains = Math.max(0, o.gains - Math.max(0, T.stdDeduction - ordinaryTotal));
+    let federal = ordinaryTaxOn(taxableOrdinary, T.brackets);
+    // Capital gains stack on top of the taxable ordinary income:
+    // the part of the stack under the first threshold pays 0%, the
+    // part up to the second pays 15%, the rest pays 20%.
+    const g0 = T.gainsThresholds[0], g1 = T.gainsThresholds[1];
+    const stackTop = taxableOrdinary + taxableGains;
+    const inBand = function (lo, hi) {
+        return Math.max(0, Math.min(stackTop, hi) - Math.max(taxableOrdinary, lo));
+    };
+    federal += inBand(g0, g1) * 0.15 + inBand(g1, Infinity) * 0.20;
+    const taxableIncome = taxableOrdinary + taxableGains;
+    const state = (o.stateRate || 0) * taxableIncome;
+    const grossIncome = o.ordinary + o.gains + o.ssBenefit;
+    return {
+        federal: federal, state: state, taxableSS: taxableSS,
+        taxableIncome: taxableIncome,
+        effective: grossIncome > 0 ? (federal + state) / grossIncome : 0
+    };
+}
+
+// The deterministic tax-aware path: the selected income scenario's
+// return, the page's own timing (the year's need leaves at the
+// start of the year, then the remainder grows), and the withdrawal
+// order from the method notes. Each year the engine solves for the
+// gross withdrawal whose after-tax amount covers the year's need,
+// iterating the tax on the mix until it settles.
+function simulateTaxPath(inp) {
+    const rate = ratesFor(inp)[inp.scenario];
+    const retireAge = inp.age + inp.years;
+    const thruAge = Math.max(inp.planAge, retireAge);
+    const startYear = new Date().getFullYear() + inp.years;
+    const birthYear = new Date().getFullYear() - inp.age;
+    const statusKey = inp.status === 'single' ? 'single' : 'mfj';
+    const rmdStart = rmdStartAgeFor(birthYear);
+    const ssStartAge = inp.ssStartAge !== undefined ? inp.ssStartAge : retireAge;
+    const otherStartAge = inp.otherStartAge !== undefined ? inp.otherStartAge : retireAge;
+
+    // Buckets at retirement: the page's own accumulation engine
+    // grows the total, and every bucket (and the basis) scales by
+    // the same factor, so the split survives unchanged. A plan
+    // built from contributions alone counts as all pre-tax.
+    const totalNow = inp.pretax + inp.roth + inp.taxable + inp.hsa;
+    const atRetire = accumulate(inp.balance, inp.contribution, inp.contribInc, inp.years, rate).final;
+    const scale = totalNow > 0 ? atRetire / totalNow : 0;
+    let pre = inp.pretax * scale;
+    let roth = inp.roth * scale;
+    let taxable = inp.taxable * scale;
+    let hsa = inp.hsa * scale;
+    let basis = Math.min(Math.max(0, inp.basis) * scale, taxable);
+    if (totalNow <= 0 && atRetire > 0) pre = atRetire;
+    const dropF = 1 - (inp.drop || 0);
+    pre *= dropF; roth *= dropF; taxable *= dropF; hsa *= dropF;
+    if (basis > taxable) basis = taxable;
+
+    const rows = [];
+    let depletedAge = null;
+    let lifetimeFed = 0, lifetimeState = 0;
+
+    // Draw `amount` from balances `b` in the tax-aware order.
+    // fillTarget is the ordinary income level the bracket-fill step
+    // aims at: the standard deduction plus the top of the 12%
+    // bracket, both indexed for the year.
+    function draw(amount, b, ctx) {
+        const out = { rmd: 0, pre: 0, roth: 0, taxable: 0, hsa: 0, penalty: 0, total: 0 };
+        let remaining = amount;
+        const take = function (key, avail) {
+            const t = Math.max(0, Math.min(remaining, avail));
+            out[key] += t;
+            remaining -= t;
+            return t;
+        };
+        // 1. Required minimum distribution (the caller guarantees
+        // the amount covers it).
+        if (ctx.rmdReq > 0) take('rmd', Math.min(b.pre, ctx.rmdReq));
+        // 2. Fill the low brackets with more pre-tax withdrawals.
+        const fillRoom = Math.max(0, ctx.fillTarget - (ctx.ordinaryOther + out.rmd));
+        if (remaining > 0) take('pre', Math.min(b.pre - out.rmd, fillRoom));
+        // 3. Roth, 4. taxable, 5. HSA, 6. more pre-tax.
+        if (remaining > 0) take('roth', b.roth);
+        if (remaining > 0) take('taxable', b.taxable);
+        if (remaining > 0) take('hsa', b.hsa);
+        if (remaining > 0) {
+            const extra = take('pre', b.pre - out.rmd - out.pre);
+            // 7. Early access: pre-tax money taken beyond the
+            // planned order before 59 and a half carries the 10%
+            // penalty. (Steps 3 to 5 are already drained by then;
+            // nothing else remains to fall back on.)
+            if (ctx.age < 59.5) out.penalty = 0.10 * extra;
+        }
+        out.total = out.rmd + out.pre + out.roth + out.taxable + out.hsa;
+        return out;
+    }
+
+    for (let age = retireAge; age <= thruAge; age++) {
+        const t = age - retireAge;
+        const year = startYear + t;
+        const inflF = Math.pow(1 + inp.inflation, t);
+        const spend = inp.spending * inflF;
+        const ss = age >= ssStartAge ? inp.ssMonthly * 12 * inflF : 0;
+        const other = age >= otherStartAge ? inp.otherMonthly * 12 * inflF : 0;
+        const otherOrdinary = inp.otherCat === 'taxfree' ? 0 : other;
+        const cashNeed = Math.max(0, spend - ss - other);
+        const surplus = Math.max(0, ss + other - spend);
+        const tables = taxTablesFor(statusKey, year, inp.inflation);
+        const fillTarget = tables.stdDeduction + tables.brackets[2][0];
+        const rmdReq = age >= rmdStart && pre > 0 ? pre / (ULT_FACTORS[age] || 2.0) : 0;
+        const gainFrac = taxable > 0 ? Math.max(0, (taxable - basis) / taxable) : 0;
+
+        let taxEst = 0, mix = null, taxRes = null, totalTax = 0;
+        for (let iter = 0; iter < 6; iter++) {
+            const want = Math.max(cashNeed + taxEst, rmdReq);
+            mix = draw(want, { pre: pre, roth: roth, taxable: taxable, hsa: hsa },
+                { rmdReq: rmdReq, fillTarget: fillTarget, ordinaryOther: otherOrdinary, age: age });
+            taxRes = computeYearTax({
+                ordinary: otherOrdinary + mix.rmd + mix.pre,
+                gains: mix.taxable * gainFrac,
+                ssBenefit: ss, statusKey: statusKey, year: year,
+                inflation: inp.inflation, stateRate: inp.stateTaxRate
+            });
+            totalTax = taxRes.federal + taxRes.state + mix.penalty;
+            if (Math.abs(totalTax - taxEst) < 1) { taxEst = totalTax; break; }
+            taxEst = totalTax;
+        }
+
+        const basisFrac = taxable > 0 ? Math.min(1, basis / taxable) : 0;
+        pre -= (mix.rmd + mix.pre);
+        roth -= mix.roth;
+        taxable -= mix.taxable;
+        basis -= mix.taxable * basisFrac;
+        hsa -= mix.hsa;
+        const fedTotal = taxRes.federal + mix.penalty;
+        const cashFrom = mix.total - totalTax;
+        lifetimeFed += fedTotal;
+        lifetimeState += taxRes.state;
+
+        if (cashFrom < cashNeed - 1 && (pre + roth + taxable + hsa) <= 0.5) {
+            rows.push({
+                year: year, age: age, rmd: mix.rmd, pre: mix.pre, roth: mix.roth,
+                taxable: mix.taxable, hsa: mix.hsa, taxableIncome: taxRes.taxableIncome,
+                federal: fedTotal, state: taxRes.state, effective: taxRes.effective, end: 0
+            });
+            depletedAge = age;
+            break;
+        }
+        // Surplus guaranteed income, and any forced-RMD remainder
+        // after tax, are reinvested into the taxable account; the
+        // basis steps up by what goes in, since it is after-tax money.
+        const reinvest = surplus + (cashFrom - cashNeed);
+        if (reinvest > 0) { taxable += reinvest; basis += reinvest; }
+        pre *= (1 + rate); roth *= (1 + rate); taxable *= (1 + rate); hsa *= (1 + rate);
+        rows.push({
+            year: year, age: age, rmd: mix.rmd, pre: mix.pre, roth: mix.roth,
+            taxable: mix.taxable, hsa: mix.hsa, taxableIncome: taxRes.taxableIncome,
+            federal: fedTotal, state: taxRes.state, effective: taxRes.effective,
+            end: pre + roth + taxable + hsa
+        });
+    }
+    return {
+        rows: rows,
+        depletedAge: depletedAge,
+        fundedThrough: depletedAge === null ? thruAge : depletedAge - 1,
+        endBalance: rows.length ? rows[rows.length - 1].end : 0,
+        lifetimeFed: lifetimeFed, lifetimeState: lifetimeState,
+        rmdStart: rmdStart
+    };
+}
+
+function renderTaxPath(inp, tp, income) {
+    const box = document.getElementById('taxPathBox');
+    if (box) {
+        const row = function (label, sub, val) {
+            return '<div class="breakdown-row"><span class="bd-label">' + label +
+                (sub ? '<span class="inc-cell">' + sub + '</span>' : '') +
+                '</span><span class="bd-val">' + val + '</span></div>';
+        };
+        let html = '';
+        html += row('Lifetime federal tax, tax-aware path', 'Every retirement year in the table below', formatMoneyFull(tp.lifetimeFed));
+        html += row('Lifetime state tax, tax-aware path',
+            inp.stateTaxRate > 0 ? 'At your ' + formatPercentPoints(inp.stateTaxRate) + '% flat rate' : 'State rate is set to 0%',
+            formatMoneyFull(tp.lifetimeState));
+        html += row('Funded through age, tax-aware path',
+            tp.depletedAge === null ? 'Full plan funded' : 'Runs out at ' + tp.depletedAge,
+            String(tp.fundedThrough));
+        html += row('Ending balance, tax-aware path', 'Nominal dollars', formatMoneyFull(tp.endBalance));
+        html += row('Flat-rate path, the simulator above',
+            'Funded through ' + income.fundedThrough + ', ending ' + formatMoneyFull(income.endBalance),
+            'Tax: the ' + formatPercentPoints(inp.taxRate) + '% gross-up only');
+        if (tp.depletedAge === null && income.depletedAge === null) {
+            html += row('Difference in ending balance', 'Tax-aware minus flat-rate', formatMoneyFull(tp.endBalance - income.endBalance));
+        }
+        html += '<div class="breakdown-notes">Required minimum distributions (the required withdrawal the IRS makes you take out of pre-tax accounts) begin at age ' + tp.rmdStart +
+            ' for this plan\'s birth year. The two paths differ because the flat rate is one gross-up on the whole portfolio-funded need, while this path taxes each account by its own rules. Neither is a prediction.</div>';
+        box.innerHTML = html;
+    }
+    const tbody = document.querySelector('#taxTable tbody');
+    if (tbody) {
+        let html = '';
+        tp.rows.forEach(function (r) {
+            html += '<tr><td><strong>' + r.age + '</strong></td><td>' + formatMoneyFull(r.rmd) +
+                '</td><td>' + formatMoneyFull(r.pre) + '</td><td>' + formatMoneyFull(r.roth) +
+                '</td><td>' + formatMoneyFull(r.taxable) + '</td><td>' + formatMoneyFull(r.hsa) +
+                '</td><td>' + formatMoneyFull(r.taxableIncome) + '</td><td>' + formatMoneyFull(r.federal) +
+                '</td><td>' + formatMoneyFull(r.state) + '</td><td>' + (r.effective * 100).toFixed(1) +
+                '%</td><td>' + formatMoneyFull(r.end) + '</td></tr>';
+        });
+        tbody.innerHTML = html;
+    }
+}
+
 /* ---------- 6. Spend-down goal and affordable spending solver ---------- */
 // The leave-behind goal is entered in today's dollars. The income
 // simulator works in nominal dollars, so the goal is inflated over the
@@ -3332,6 +4115,9 @@ function updateAll() {
     renderWhatIf(inp, income);
     renderProjectionTable(inp, acc);
     renderCashTable(income);
+    const taxPath = simulateTaxPath(inp);
+    STATE.taxPath = taxPath;
+    renderTaxPath(inp, taxPath, income);
     renderMilestones(inp.age);
 
     STATE.last = { inp: inp, acc: acc, income: income, required: required, coverage: coverage };
@@ -3345,10 +4131,10 @@ function updateAll() {
         STATE.mcStale = true;
     }
     renderVerdict(inp, coverage, required, income);
-    renderPrintSummary(inp, income, coverage);
     syncRateLabels(inp);
     renderCoverage();
     syncFundDataLines();
+    renderPlainLayer(inp, income, acc);
 }
 
 /* ---------- Plan verdict strip (preview build, 2026-12-12) ----------
@@ -3381,20 +4167,6 @@ function renderVerdict(inp, coverage, required, income) {
         setTextPulse(strip.querySelector('[data-verdict-mc]'), mcText);
         strip.classList.toggle('verdict-warn', !funded);
     });
-}
-
-function renderPrintSummary(inp, income, coverage) {
-    const retireAge = inp.age + inp.years;
-    document.getElementById('printSummary').innerHTML =
-        '<h1>Retirement Strategy Report</h1><div class="print-grid">' +
-        '<div><strong>Projection:</strong> Age ' + inp.age + ' to ' + retireAge + ', plan through ' + Math.max(inp.planAge, retireAge) + '</div>' +
-        '<div><strong>Status:</strong> ' + inp.status.replace(/_/g, ' ').toUpperCase() + '</div>' +
-        '<div><strong>Start balance:</strong> ' + formatMoneyCompact(inp.balance) + '</div>' +
-        '<div><strong>Annual contribution:</strong> ' + formatMoneyCompact(inp.contribution) + '</div>' +
-        '<div><strong>Target coverage (Moderate):</strong> ' + (inp.target > 0 ? Math.round(coverage) + '%' : 'No target set') + '</div>' +
-        '<div><strong>Income plan:</strong> Funded through age ' + income.fundedThrough + (income.depletedAge ? ', depleted at ' + income.depletedAge : '') + '</div>' +
-        '<div><strong>Monte Carlo success:</strong> ' + STATE.mcSuccessText + '</div>' +
-        '</div>';
 }
 
 function renderProjectionTable(inp, acc) {
@@ -3632,6 +4404,21 @@ function renderSimpleFull(inp, effRequired) {
             ? 'This plan counts a ' + formatPercentPoints(inp.taxRate) + '% tax on retirement withdrawals, set in Advanced (Plan, Retirement spending and income). The income math withdraws extra so the after-tax amount still covers your spending.'
             : 'Taxes on withdrawals are not counted yet. Advanced can add one flat rate: open Plan, then Retirement spending and income, and set Tax rate on retirement withdrawals.';
     }
+    if (taxLine && STATE.taxPath) {
+        // Quote the lifetime tax in today's dollars first, the
+        // way the Simple view leads: each retirement year's tax
+        // deflated by the years from today to that year, the
+        // same inflation factor the ending balance uses, summed
+        // over the tax path's own rows.
+        let taxReal = 0;
+        STATE.taxPath.rows.forEach(function (r) {
+            taxReal += (r.federal + r.state) / Math.pow(1 + inp.inflation, Math.max(0, r.age - inp.age));
+        });
+        taxLine.textContent += ' The tax-aware path in Advanced (Income) computes taxes in full from your account mix: about ' +
+            formatMoneyCompact(taxReal) + ' of tax across retirement in today\'s dollars (' +
+            formatMoneyCompact(STATE.taxPath.lifetimeFed + STATE.taxPath.lifetimeState) +
+            ' in future dollars), funded through age ' + STATE.taxPath.fundedThrough + '.';
+    }
     const note = document.getElementById('simpleFundNote');
     if (note) {
         note.textContent = (!inp.fund || inp.fund === 'core')
@@ -3750,7 +4537,6 @@ function formatMonthlyIncome(totalBalance, wr) {
 
 <footer class="nb-footer">
     <div class="footer-utils no-print">
-        <button type="button" class="btn small" onclick="window.print()">Print report</button>
         <button type="button" class="btn small" onclick="downloadPage()">Download offline copy</button>
         <button type="button" class="btn small" onclick="toggleTheme()" id="themeBtn">Dark theme</button>
     </div>
@@ -4079,10 +4865,8 @@ function runMC() {
     STATE.mcSuccessText = successPct + '% (' + MODEL.mcPaths.toLocaleString() + ' paths)';
     renderMCChart(band);
 
-    // Refresh the print summary with the new success figure, then stamp status
+    // Restamp the verdict strips with the new success figure
     if (STATE.last) {
-        const cov = STATE.last.inp.target > 0 ? (STATE.last.acc.mod.final / STATE.last.inp.target) * 100 : 0;
-        renderPrintSummary(STATE.last.inp, STATE.last.income, cov);
         renderVerdict(STATE.last.inp, STATE.last.coverage, STATE.last.required, STATE.last.income);
     }
     const now = new Date();
@@ -4158,6 +4942,10 @@ function setViewMode(mode) {
         document.body.setAttribute('data-mode', 'simple');
         syncModeButtons();
         setAdvancedExpanded('spending', true);
+        // Redraw the shared lifetime card so its facts pick up
+        // the Simple order right away, mirroring the redraw the
+        // Advanced switch already schedules.
+        window.setTimeout(function () { renderPlainCharts(); }, 30);
     } else {
         viewMode = 'advanced';
         document.body.setAttribute('data-mode', 'advanced');
@@ -4170,7 +4958,7 @@ function setViewMode(mode) {
         // Charts inside sections that were hidden in Simple mode have no
         // width there and skip rendering; redraw them from stored state.
         window.setTimeout(function () {
-            if (STATE.last) { renderChart(STATE.last.acc, STATE.last.inp); renderIncomeChart(STATE.last.income, STATE.last.inp); }
+            if (STATE.last) { renderChart(STATE.last.acc, STATE.last.inp); renderIncomeChart(STATE.last.income, STATE.last.inp); renderPlainCharts(); }
             if (STATE.mcBand) renderMCChart(STATE.mcBand);
         }, 30);
     }
@@ -4314,6 +5102,779 @@ function downloadPage() {
 }
 
 /* ---------- Init ---------- */
+/* ---------- 7b. Plain-language presentation layer (preview build, 2026-12-16) ----------
+   Presentation only: this section reads the bundles updateAll
+   already computed (the income simulator result, the accumulation
+   paths, the tax-aware path on STATE) and draws or phrases them
+   for a first-time visitor. It changes no engine, table, or
+   default. The one computation of its own is the fix suggestion
+   in the short-plan sentence, which bisects the page's own income
+   simulator, the same black-box pattern as the existing solvers;
+   a number is printed only when that search actually finds one. */
+const PLAIN_GUIDE_KEY = 'rcGuideV1';
+let plainFixCache = { key: '', fixes: null };
+
+function lifetimeSeries(inp, acc, income) {
+    const pts = (acc[inp.scenario] || acc.mod).points;
+    const ages = [], bals = [];
+    pts.forEach(function (p) { ages.push(inp.age + p.offset); bals.push(p.balance); });
+    income.rows.forEach(function (r) { ages.push(r.age); bals.push(r.end); });
+    return { ages: ages, bals: bals };
+}
+
+function plainFixes(inp) {
+    const key = [inp.balance, inp.contribution, inp.contribInc, inp.spending, inp.years, inp.age,
+        inp.planAge, inp.scenario, inp.ssMonthly, inp.otherMonthly, inp.ssStartAge, inp.otherStartAge,
+        inp.inflation, inp.drop, inp.taxRate].join('|');
+    if (plainFixCache.key === key) return plainFixCache.fixes;
+    const funded = function (r) { return r.depletedAge === null; };
+    const fixes = [];
+    // Lever one: save more each month. Bisect the first-year
+    // contribution on the same income simulator the verdict uses.
+    const okC = function (c) { return funded(incomeSimFor(inp, inp.scenario, { contribution: c })); };
+    let hi = inp.contribution + 100000;
+    while (!okC(hi) && hi < inp.contribution + 5000000) hi = inp.contribution + (hi - inp.contribution) * 2;
+    if (okC(hi)) {
+        let lo = inp.contribution;
+        for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (okC(mid)) hi = mid; else lo = mid; }
+        const extra = Math.ceil((hi - inp.contribution) / 12 / 10) * 10;
+        if (extra >= 10) fixes.push('Saving about ' + formatMoneyFull(extra) + ' more a month');
+    }
+    // Lever two: retire later, one year at a time.
+    for (let k = 1; k <= 15; k++) {
+        if (funded(incomeSimFor(inp, inp.scenario, { years: inp.years + k }))) {
+            fixes.push(k === 1 ? 'retiring a year later' : 'retiring ' + k + ' years later');
+            break;
+        }
+    }
+    // Lever three, only when neither lever above reaches: spend less.
+    if (!fixes.length) {
+        const okS = function (s) { return funded(incomeSimFor(inp, inp.scenario, { spending: s })); };
+        if (okS(0)) {
+            let loS = 0, hiS = inp.spending;
+            for (let i = 0; i < 40; i++) { const mid = (loS + hiS) / 2; if (okS(mid)) loS = mid; else hiS = mid; }
+            const cut = Math.ceil((inp.spending - loS) / 12 / 10) * 10;
+            if (cut >= 10) fixes.push('spending about ' + formatMoneyFull(cut) + ' less a month');
+        }
+    }
+    const out = fixes.slice(0, 2);
+    plainFixCache = { key: key, fixes: out };
+    return out;
+}
+
+function plainVerdictText(inp, income) {
+    const retireAge = inp.age + inp.years;
+    const thruAge = Math.max(inp.planAge, retireAge);
+    const monthly = formatMoneyFull(inp.spending / 12);
+    if (income.depletedAge === null) {
+        const endReal = income.endBalance /
+            Math.pow(1 + inp.inflation, inp.years + Math.max(0, thruAge - retireAge));
+        let s = 'This plan works: your money lasts to age ' + income.fundedThrough +
+            ', spending ' + monthly + ' a month';
+        if (endReal >= 10000) s += ', with about ' + formatMoneyCompact(endReal) + ' left over in today\'s dollars.';
+        else s += ', with very little left over.';
+        return s;
+    }
+    const early = thruAge - income.depletedAge;
+    let s = 'This plan runs short: the money runs out at age ' + income.depletedAge +
+        ', about ' + early + (early === 1 ? ' year' : ' years') + ' too early.';
+    const fixes = plainFixes(inp);
+    if (fixes.length) s += ' ' + fixes.join(' or ') + ' would fix it.';
+    else s += ' Saving more each month, spending less, or retiring later would help.';
+    return s;
+}
+
+function drawLifetimeChart(svg, factsEl, inp, income, series, simpleFacts) {
+    const retireAge = inp.age + inp.years;
+    const thruAge = Math.max(inp.planAge, retireAge);
+    const ages = series.ages, bals = series.bals;
+    if (!ages.length) return;
+    // The printed facts carry the headline values even while this
+    // chart sits in a hidden view (DNA chart rule: the data lives
+    // in print beside the chart, never only in the drawing).
+    let peak = 0, peakAge = ages[0];
+    bals.forEach(function (b, i) { if (b > peak) { peak = b; peakAge = ages[i]; } });
+    const lastAge = ages[ages.length - 1];
+    const endBal = bals[bals.length - 1];
+    const endElapsed = (income.depletedAge === null ? thruAge : income.depletedAge) - retireAge;
+    const endReal = endBal / Math.pow(1 + inp.inflation, inp.years + Math.max(0, endElapsed));
+    // The peak in today's dollars uses the same deflator as the
+    // ending figure: the inflation factor raised to the years
+    // from today to the peak age.
+    const peakReal = peak / Math.pow(1 + inp.inflation, Math.max(0, peakAge - inp.age));
+    let facts;
+    if (simpleFacts) {
+        // Simple surfaces lead with today's dollars and put the
+        // future (nominal) figure second. The starting figure is
+        // today's money already, so it stands as written.
+        facts = 'Starts at <strong>' + formatMoneyCompact(bals[0]) + '</strong> at age ' + ages[0] +
+            ' · Peaks at about <strong>' + formatMoneyCompact(peakReal) + '</strong> in today\'s dollars' +
+            ' (<strong>' + formatMoneyCompact(peak) + '</strong> in future dollars at age ' + peakAge + ')';
+        if (income.depletedAge !== null) {
+            facts += ' · <strong>Runs out at age ' + income.depletedAge + '</strong>, before the plan-to age of ' + thruAge + '.';
+        } else {
+            facts += ' · Ends at about <strong>' + formatMoneyCompact(endReal) + '</strong> in today\'s dollars' +
+                ' (<strong>' + formatMoneyCompact(endBal) + '</strong> in future dollars at age ' + lastAge + ').';
+        }
+    } else {
+        facts = 'Starts at <strong>' + formatMoneyCompact(bals[0]) + '</strong> at age ' + ages[0] +
+            ' · Peaks at <strong>' + formatMoneyCompact(peak) + '</strong> at age ' + peakAge;
+        if (income.depletedAge !== null) {
+            facts += ' · <strong>Runs out at age ' + income.depletedAge + '</strong>, before the plan-to age of ' + thruAge + '.';
+        } else {
+            facts += ' · Ends at <strong>' + formatMoneyCompact(endBal) + '</strong> at age ' + lastAge +
+                ' (about <strong>' + formatMoneyCompact(endReal) + '</strong> in today\'s dollars).';
+        }
+    }
+    if (factsEl) factsEl.innerHTML = facts;
+    // The one plain line under the facts, present only in the
+    // Simple hero card and the guide's last step. It follows the
+    // same funded or runs-short call the verdict sentence makes.
+    const plainEl = factsEl && factsEl.parentElement
+        ? factsEl.parentElement.querySelector('[data-life-plain]') : null;
+    if (plainEl) {
+        plainEl.textContent = income.depletedAge === null
+            ? 'You only spend a small part of what you have, so the rest keeps growing.'
+            : 'Spending takes out more than the plan earns, so the balance falls over time.';
+    }
+    if (!svg || !svg.clientWidth) { if (svg) svg.innerHTML = ''; return; }
+    svg.innerHTML = '';
+    const w = svg.clientWidth, h = svg.clientHeight;
+    const padLeft = 46, padRight = 14, padTop = 18, padBottom = 20;
+    const maxV = (Math.max.apply(null, bals) * 1.06) || 1;
+    const minAge = ages[0], maxAge = Math.max(ages[ages.length - 1], minAge + 1);
+    const xs = function (age) { return padLeft + ((age - minAge) / (maxAge - minAge)) * (w - padLeft - padRight); };
+    const ys = function (v) { return h - padBottom - (v / maxV) * (h - padTop - padBottom); };
+    for (let i = 0; i <= 4; i++) {
+        const val = (maxV / 4) * i, y = ys(val);
+        svg.appendChild(createSVG('line', { x1: padLeft, y1: y, x2: w - padRight, y2: y, 'class': 'grid-line' }));
+        const t = createSVG('text', { x: padLeft - 5, y: y + 3, 'text-anchor': 'end', 'class': 'chart-label' });
+        t.textContent = formatMoneyCompact(val);
+        svg.appendChild(t);
+    }
+    const labelAges = {};
+    labelAges[minAge] = true; labelAges[maxAge] = true;
+    for (let a = Math.ceil(minAge / 10) * 10; a < maxAge; a += 10) labelAges[a] = true;
+    Object.keys(labelAges).forEach(function (a) {
+        const t = createSVG('text', { x: xs(+a), y: h - 6, 'text-anchor': 'middle', 'class': 'chart-label' });
+        t.textContent = a;
+        svg.appendChild(t);
+    });
+    let d = 'M ' + xs(ages[0]) + ' ' + ys(bals[0]);
+    for (let i = 1; i < ages.length; i++) d += ' L ' + xs(ages[i]) + ' ' + ys(bals[i]);
+    const area = d + ' L ' + xs(maxAge) + ' ' + ys(0) + ' L ' + xs(minAge) + ' ' + ys(0) + ' Z';
+    svg.appendChild(createSVG('path', { d: area, 'class': 'life-area' }));
+    svg.appendChild(createSVG('path', { d: d, 'class': 'life-line' }));
+    const rx = xs(retireAge);
+    svg.appendChild(createSVG('line', { x1: rx, y1: padTop, x2: rx, y2: h - padBottom, 'class': 'life-marker' }));
+    const rIdx = Math.min(inp.years, bals.length - 1);
+    svg.appendChild(createSVG('circle', { cx: rx, cy: ys(bals[rIdx]), r: 4.5, 'class': 'life-dot' }));
+    const rt = createSVG('text', { x: Math.min(Math.max(rx, padLeft + 34), w - padRight - 34), y: padTop - 5, 'text-anchor': 'middle', 'class': 'life-label' });
+    rt.textContent = 'You retire at ' + retireAge;
+    svg.appendChild(rt);
+    const bad = income.depletedAge !== null;
+    const ex = xs(lastAge), ey = ys(endBal);
+    svg.appendChild(createSVG('circle', { cx: ex, cy: ey, r: 4.5, 'class': bad ? 'life-dot-bad' : 'life-dot' }));
+    const etAttrs = { y: Math.max(ey - 10, 10), 'class': bad ? 'life-label-bad' : 'life-label' };
+    if (ex > w - 96) { etAttrs.x = w - padRight - 2; etAttrs['text-anchor'] = 'end'; }
+    else { etAttrs.x = Math.max(ex - 10, padLeft + 40); etAttrs['text-anchor'] = 'middle'; }
+    const et = createSVG('text', etAttrs);
+    et.textContent = bad ? 'Money runs out at ' + income.depletedAge : 'Still going at ' + thruAge;
+    svg.appendChild(et);
+}
+
+/* "How the Curator got this answer": a six-step plain chain in
+   the Simple view, rebuilt on every recalculation from the same
+   bundles the verdict uses. Every figure is one the model or
+   the inputs already carry: the accumulation path's own tracked
+   deposits (its invested column minus the starting balance),
+   the tax path's rows deflated the same way as its ending
+   figure, and the benefits list the guide maintains. Nothing
+   new is computed about the plan itself. */
+function renderExplain(inp, income, acc) {
+    const list = document.getElementById('explainList');
+    if (!list) return;
+    const retireAge = inp.age + inp.years;
+    const scenKey = acc[inp.scenario] ? inp.scenario : 'mod';
+    const path = acc[scenKey];
+    const lastPt = path.points[path.points.length - 1];
+    const contributed = Math.max(0, lastPt.invested - inp.balance);
+    const growth = lastPt.balance - lastPt.invested;
+    // This card renders only in the Simple view, where the
+    // hist path carries its plain name, Optimistic; Advanced
+    // keeps calling it Historical, and the growth-path help
+    // lines state the mapping.
+    const scenName = { con: 'Conservative', mod: 'Moderate', hist: 'Optimistic' }[scenKey];
+    const ratePct = Math.round(ratesFor(inp)[scenKey] * 1000) / 10;
+    const finalReal = lastPt.balance / Math.pow(1 + inp.inflation, inp.years);
+    const steps = [];
+
+    // 1. What you start with and add.
+    let s1 = 'You start with ' + formatMoneyFull(inp.balance) + ' saved.';
+    if (inp.contribution > 0) {
+        s1 += ' You add ' + formatMoneyFull(inp.contribution / 12) + ' a month, and by age ' + retireAge +
+            ' you will have put in about ' + formatMoneyCompact(contributed) + ' of your own money.';
+    } else {
+        s1 += ' You are not adding new saving, so the plan rests on what is already there.';
+    }
+    steps.push(s1);
+
+    // 2. Growth on the displayed path.
+    let s2 = 'That money grows. On the ' + scenName + ' path, which grows it ' + ratePct + '% a year, you reach age ' +
+        retireAge + ' with about ' + formatMoneyCompact(finalReal) + ' in today\'s dollars (' +
+        formatMoneyCompact(lastPt.balance) + ' in future dollars).';
+    if (contributed > 0 && growth > 0) {
+        s2 += growth > contributed
+            ? ' Growth adds about ' + formatMoneyCompact(growth) + ', more than the ' + formatMoneyCompact(contributed) +
+              ' you put in, so growth does most of the work.'
+            : ' You put in about ' + formatMoneyCompact(contributed) + ', more than the ' + formatMoneyCompact(growth) +
+              ' growth adds, so your saving does most of the work.';
+    }
+    steps.push(s2);
+
+    // 3. Benefits, one clause per row of the guide's list.
+    const clauses = [];
+    guideBenefits.forEach(function (b) {
+        const m = Math.max(0, +b.monthly || 0);
+        if (m <= 0) return;
+        const a = Math.round(+b.startAge || 65);
+        if (b.type === 'ss') clauses.push('Social Security pays you ' + formatMoneyFull(m) + ' a month starting at age ' + a + '.');
+        else if (b.type === 'va') clauses.push('VA disability pays you ' + formatMoneyFull(m) + ' a month starting at age ' + a + ', and it is never taxed.');
+        else if (b.type === 'pension') clauses.push('Your pension pays you ' + formatMoneyFull(m) + ' a month starting at age ' + a + '.');
+        else clauses.push('Other income pays you ' + formatMoneyFull(m) + ' a month starting at age ' + a + '.');
+    });
+    steps.push(clauses.length ? clauses.join(' ')
+        : 'You have not added any benefits, so the plan rests on your savings alone. You can add them in the guide above or in Advanced.');
+
+    // 4. Spending, and how much of it the benefits cover once
+    // every one has started (the simulator's own steady state,
+    // in the today's dollars both sides are entered in).
+    const spendMo = inp.spending / 12;
+    const benMo = inp.ssMonthly + inp.otherMonthly;
+    let s4 = 'You plan to spend ' + formatMoneyFull(spendMo) + ' a month.';
+    if (benMo <= 0) s4 += ' None of it comes from benefits, so your savings cover the whole amount.';
+    else if (benMo >= spendMo) s4 += ' Once every benefit has started, they pay ' + formatMoneyFull(benMo) + ' a month, which covers all of it.';
+    else s4 += ' Once every benefit has started, they cover ' + formatMoneyFull(benMo) + ' of it, so your savings cover the other ' + formatMoneyFull(spendMo - benMo) + '.';
+    steps.push(s4);
+
+    // 5. Taxes from the tax-aware path, with the cause the
+    // path's own rows support.
+    const tp = STATE.taxPath;
+    let s5;
+    if (!tp || !tp.rows.length || (tp.lifetimeFed + tp.lifetimeState) <= 0) {
+        s5 = 'The tax-aware path charges this plan no tax.';
+    } else {
+        let taxReal = 0;
+        tp.rows.forEach(function (r) {
+            taxReal += (r.federal + r.state) / Math.pow(1 + inp.inflation, Math.max(0, r.age - inp.age));
+        });
+        s5 = 'Taxes take about ' + formatMoneyCompact(taxReal) + ' in today\'s dollars (' +
+            formatMoneyCompact(tp.lifetimeFed + tp.lifetimeState) + ' in future dollars) across your retirement';
+        const fromPre = tp.rows.some(function (r) { return (r.rmd + r.pre) > 0.5; });
+        if (fromPre) s5 += ', because money taken out of pre-tax savings is taxed on the way out.';
+        else if (inp.otherMonthly > 0 && inp.otherCat !== 'taxfree') s5 += ', because your other income counts as regular income.';
+        else s5 += '.';
+    }
+    steps.push(s5);
+
+    // 6. The conclusion, as a because-sentence.
+    steps.push(income.depletedAge === null
+        ? 'Because what grows and what comes in is more than what goes out, the money lasts to age ' + income.fundedThrough + '.'
+        : 'So the money runs out at age ' + income.depletedAge + ': the spending is more than the benefits and the growth can cover.');
+
+    list.innerHTML = steps.map(function (s) { return '<li>' + s + '</li>'; }).join('');
+}
+
+function renderStackChart(inp, tp) {
+    const svg = document.getElementById('stackChart');
+    const head = document.getElementById('stackHeadline');
+    const note = document.getElementById('stackRmdNote');
+    if (!svg || !tp || !tp.rows.length) return;
+    const retireAge = inp.age + inp.years;
+    const ssStart = inp.ssStartAge !== undefined ? inp.ssStartAge : retireAge;
+    const otherStart = inp.otherStartAge !== undefined ? inp.otherStartAge : retireAge;
+    const keys = [
+        { k: 'pre', cls: 'segpre' }, { k: 'roth', cls: 'segroth' }, { k: 'tax', cls: 'segtax' },
+        { k: 'hsa', cls: 'seghsa' }, { k: 'ss', cls: 'segss' }, { k: 'other', cls: 'segother' }
+    ];
+    // Social Security and other income per year are recomputed from
+    // the inputs with the tax path's own inflation timing, the same
+    // figures the engine adds beside the withdrawals.
+    const rows = tp.rows.map(function (r) {
+        const f = Math.pow(1 + inp.inflation, r.age - retireAge);
+        return {
+            age: r.age, pre: r.rmd + r.pre, roth: r.roth, tax: r.taxable, hsa: r.hsa,
+            ss: r.age >= ssStart ? inp.ssMonthly * 12 * f : 0,
+            other: r.age >= otherStart ? inp.otherMonthly * 12 * f : 0
+        };
+    });
+    let totalAll = 0, maxTotal = 0;
+    rows.forEach(function (r) {
+        let t = 0;
+        keys.forEach(function (kk) { t += r[kk.k]; });
+        totalAll += t;
+        if (t > maxTotal) maxTotal = t;
+    });
+    if (head) head.innerHTML = 'Lifetime income from every source: <strong>' + formatMoneyCompact(totalAll) +
+        '</strong> · Tax paid along the way: <strong>' + formatMoneyCompact(tp.lifetimeFed + tp.lifetimeState) + '</strong>';
+    if (note) note.textContent = 'The gold part of each bar includes the required withdrawal (the amount the IRS makes you take out of pre-tax accounts) once it starts at age ' + tp.rmdStart + '. Amounts are nominal dollars, growing with inflation like the table above.';
+    if (!svg.clientWidth) { svg.innerHTML = ''; return; }
+    svg.innerHTML = '';
+    const w = svg.clientWidth, h = svg.clientHeight;
+    const padLeft = 46, padRight = 8, padTop = 8, padBottom = 20;
+    const plotW = w - padLeft - padRight, plotH = h - padTop - padBottom;
+    const maxV = (maxTotal * 1.05) || 1;
+    const ys = function (v) { return padTop + plotH - (v / maxV) * plotH; };
+    for (let i = 0; i <= 4; i++) {
+        const val = (maxV / 4) * i, y = ys(val);
+        svg.appendChild(createSVG('line', { x1: padLeft, y1: y, x2: w - padRight, y2: y, 'class': 'grid-line' }));
+        const t = createSVG('text', { x: padLeft - 5, y: y + 3, 'text-anchor': 'end', 'class': 'chart-label' });
+        t.textContent = formatMoneyCompact(val);
+        svg.appendChild(t);
+    }
+    const bw = plotW / rows.length;
+    rows.forEach(function (r, i) {
+        let acc2 = 0;
+        keys.forEach(function (kk) {
+            const v = r[kk.k];
+            if (v <= 0) return;
+            const y1 = ys(acc2 + v), hh = Math.max(0.75, ys(acc2) - y1);
+            svg.appendChild(createSVG('rect', { x: padLeft + i * bw + 0.5, y: y1, width: Math.max(1, bw - 1), height: hh, 'class': kk.cls }));
+            acc2 += v;
+        });
+        if ((r.age % 5 === 0 || i === 0 || i === rows.length - 1) && bw > 4) {
+            const t = createSVG('text', { x: padLeft + i * bw + bw / 2, y: h - 6, 'text-anchor': 'middle', 'class': 'chart-label' });
+            t.textContent = r.age;
+            svg.appendChild(t);
+        }
+    });
+}
+
+function renderPlainLayer(inp, income, acc) {
+    if (!inp || !income || !acc) return;
+    const series = lifetimeSeries(inp, acc, income);
+    const sentence = plainVerdictText(inp, income);
+    document.querySelectorAll('[data-verdict-sentence]').forEach(function (el) {
+        setTextPulse(el, sentence);
+        el.classList.toggle('vs-bad', income.depletedAge !== null);
+    });
+    document.querySelectorAll('[data-life-card]').forEach(function (card) {
+        // Cards on Simple surfaces (the hero card, the guide)
+        // always use the Simple facts order; the Outlook card is
+        // shared by both modes, so it follows the mode in use.
+        const simpleFacts = !!card.closest('.simple-only') || viewMode === 'simple';
+        drawLifetimeChart(card.querySelector('svg.life-chart'),
+            card.querySelector('[data-life-facts]'), inp, income, series, simpleFacts);
+    });
+    renderStackChart(inp, STATE.taxPath);
+    syncBenefitsFromInputs(inp);
+    renderExplain(inp, income, acc);
+    syncPlainControls(inp);
+}
+
+function renderPlainCharts() {
+    if (STATE.last) renderPlainLayer(STATE.last.inp, STATE.last.income, STATE.last.acc);
+}
+
+/* Hero sliders and guide fields mirror the real Plan inputs in
+   both directions: the controls write through setNumberValue and
+   the normal recalculation, and every recalculation refreshes the
+   controls from the inputs (skipping whichever one is in use). */
+function syncSlider(id, outId, value, label, min, max) {
+    const s = document.getElementById(id), o = document.getElementById(outId);
+    if (!s) return;
+    if (min !== undefined) s.min = min;
+    if (max !== undefined) s.max = max;
+    if (document.activeElement !== s) s.value = value;
+    if (o) o.textContent = label;
+}
+
+/* The growth-path segmented controls are two renderings of
+   the one income scenario choice. This keeps both in step
+   with the select on every recalculation, whichever surface
+   changed it (the controls themselves, the Advanced select,
+   a saved scenario, a restore), and refreshes the printed
+   rates from the selected fund exactly as the select's own
+   option labels are refreshed. */
+function syncScenSegs(inp) {
+    const sel = document.getElementById('incomeScenario');
+    if (!sel) return;
+    const R = ratesFor(inp);
+    document.querySelectorAll('.scen-btn').forEach(function (btn) {
+        const key = btn.getAttribute('data-scen');
+        btn.setAttribute('aria-pressed', sel.value === key ? 'true' : 'false');
+        const rate = btn.querySelector('[data-scen-rate]');
+        if (rate && R[key] !== undefined) rate.textContent = formatPercentPoints(R[key]) + '% a year';
+    });
+}
+
+function syncPlainControls(inp) {
+    const retireAge = inp.age + inp.years;
+    syncSlider('slRetire', 'slRetireVal', retireAge, 'Age ' + retireAge, inp.age + 5, inp.age + 40);
+    syncSlider('slSpend', 'slSpendVal', Math.round(inp.spending / 12), formatMoneyFull(inp.spending / 12));
+    syncSlider('slSave', 'slSaveVal', Math.round(inp.contribution / 12), formatMoneyFull(inp.contribution / 12));
+    const g = function (id, v) {
+        const el = document.getElementById(id);
+        if (el && document.activeElement !== el) el.value = v;
+    };
+    g('gAge', inp.age); g('gRetireAge', retireAge); g('gPlanAge', inp.planAge);
+    g('gPayAmount', inp.payAmount === null ? '' : inp.payAmount);
+    g('gPayHours', inp.payHours);
+    g('gSaveMonth', Math.round(inp.contribution / 12));
+    g('gSavedTotal', Math.round(inp.balance));
+    g('gSpend', Math.round(inp.spending / 12));
+    const per = document.getElementById('gPayPeriod');
+    if (per && document.activeElement !== per) per.value = inp.payPeriod;
+    const hg = document.getElementById('gPayHoursGroup');
+    if (hg) hg.hidden = inp.payPeriod !== 'hourly';
+    syncScenSegs(inp);
+}
+
+/* The guide's benefits list: one row per monthly benefit, each
+   carrying its tax treatment by type. The model underneath takes
+   exactly two streams (Social Security, plus one other-income
+   line with one tax category), so the list aggregates into
+   those: Social Security rows sum into the Social Security
+   fields, and the rest sum into the other-income line, grouped
+   by tax category with each group's earliest start age. When
+   both a taxable and a tax-free benefit exist, the single line
+   takes the larger group's category; the note in the step says
+   so plainly. The list itself is a mirror of the plan inputs:
+   it is derived from them, and edits write straight back. */
+let guideBenefits = [];
+
+const BENEFIT_GLOSSES = {
+    ss: 'Taxed under Social Security\'s own rules in the tax-aware path.',
+    va: 'Never taxed.',
+    pension: 'Taxed as regular income.',
+    other: 'Taxed as regular income.'
+};
+
+function benefitsFromInputs(inp) {
+    const list = [];
+    if (inp.ssMonthly > 0) list.push({ type: 'ss', monthly: inp.ssMonthly, startAge: inp.ssStartAge });
+    if (inp.otherMonthly > 0) {
+        list.push({
+            type: inp.otherCat === 'taxfree' ? 'va' : 'pension',
+            monthly: inp.otherMonthly, startAge: inp.otherStartAge
+        });
+    }
+    return list;
+}
+
+function benefitAggregate() {
+    const agg = { ss: 0, ssStart: null, taxable: 0, taxableStart: null, free: 0, freeStart: null };
+    guideBenefits.forEach(function (b) {
+        const m = Math.max(0, +b.monthly || 0);
+        if (m <= 0) return;
+        const a = Math.round(+b.startAge || 65);
+        if (b.type === 'ss') {
+            agg.ss += m;
+            agg.ssStart = agg.ssStart === null ? a : Math.min(agg.ssStart, a);
+        } else if (b.type === 'va') {
+            agg.free += m;
+            agg.freeStart = agg.freeStart === null ? a : Math.min(agg.freeStart, a);
+        } else {
+            agg.taxable += m;
+            agg.taxableStart = agg.taxableStart === null ? a : Math.min(agg.taxableStart, a);
+        }
+    });
+    agg.otherTotal = agg.taxable + agg.free;
+    agg.otherStart = agg.taxableStart === null ? agg.freeStart
+        : (agg.freeStart === null ? agg.taxableStart : Math.min(agg.taxableStart, agg.freeStart));
+    agg.otherCat = agg.taxable > 0 && agg.free > 0
+        ? (agg.free > agg.taxable ? 'taxfree' : 'pension')
+        : (agg.free > 0 ? 'taxfree' : 'pension');
+    return agg;
+}
+
+function renderBenefitNote(agg) {
+    const note = document.getElementById('benefitNote');
+    if (!note) return;
+    if (agg.otherTotal <= 0) {
+        note.textContent = agg.ss > 0
+            ? 'Social Security has its own line in the plan, the way the plan already treats it.'
+            : '';
+        return;
+    }
+    if (agg.taxable > 0 && agg.free > 0) {
+        note.textContent = 'The plan has one line for other income, so these are combined into ' +
+            formatMoneyFull(agg.otherTotal) + ' a month starting at age ' + agg.otherStart +
+            ' (the earliest start). In the tax-aware path in Advanced, the combined line is taxed ' +
+            (agg.otherCat === 'taxfree'
+                ? 'as tax-free, like VA disability, because that is the larger of the two.'
+                : 'as regular income, like a pension, because that is the larger of the two.') +
+            ' Advanced can split them exactly.';
+    } else if (agg.free > 0) {
+        note.textContent = 'Your tax-free benefit goes into the plan\'s other-income line: ' +
+            formatMoneyFull(agg.free) + ' a month starting at age ' + agg.freeStart + ', and it is never taxed.';
+    } else {
+        note.textContent = 'Your pension and other income are added into the plan\'s other-income line: ' +
+            formatMoneyFull(agg.taxable) + ' a month starting at age ' + agg.taxableStart +
+            ', taxed as regular income.';
+    }
+}
+
+function renderBenefitRows() {
+    const wrap = document.getElementById('benefitRows');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    guideBenefits.forEach(function (b, i) {
+        const row = document.createElement('div');
+        row.className = 'benefit-row';
+        row.innerHTML =
+            '<div class="input-group">' +
+                '<label for="benType' + i + '">Benefit</label>' +
+                '<div class="dual"><select id="benType' + i + '" class="b-type">' +
+                    '<option value="ss">Social Security</option>' +
+                    '<option value="va">VA disability</option>' +
+                    '<option value="pension">Pension</option>' +
+                    '<option value="other">Other</option>' +
+                '</select></div>' +
+                '<p class="help b-gloss"></p>' +
+            '</div>' +
+            '<div class="benefit-flex">' +
+                '<div class="input-group">' +
+                    '<label for="benAmt' + i + '">Per month</label>' +
+                    '<div class="dual"><span class="numwrap"><span class="unit">$</span>' +
+                    '<input type="number" id="benAmt' + i + '" class="b-amount" min="0" step="50" value="' + b.monthly + '"></span></div>' +
+                '</div>' +
+                '<div class="input-group">' +
+                    '<label for="benStart' + i + '">Starts at age</label>' +
+                    '<div class="dual"><span class="numwrap">' +
+                    '<input type="number" id="benStart' + i + '" class="b-start" min="50" max="100" step="1" value="' + b.startAge + '"><span class="unit">yrs</span></span></div>' +
+                '</div>' +
+            '</div>' +
+            '<button class="btn small b-remove" type="button">Remove this benefit</button>';
+        const typeSel = row.querySelector('.b-type');
+        const amtIn = row.querySelector('.b-amount');
+        const startIn = row.querySelector('.b-start');
+        const gloss = row.querySelector('.b-gloss');
+        typeSel.value = b.type;
+        gloss.textContent = BENEFIT_GLOSSES[b.type] || '';
+        typeSel.addEventListener('change', function () {
+            b.type = typeSel.value;
+            gloss.textContent = BENEFIT_GLOSSES[b.type] || '';
+            applyBenefits();
+        });
+        amtIn.addEventListener('input', function () {
+            const v = parseFloat(amtIn.value);
+            b.monthly = isNaN(v) ? 0 : v;
+            applyBenefits();
+        });
+        startIn.addEventListener('input', function () {
+            const v = parseFloat(startIn.value);
+            if (!isNaN(v)) { b.startAge = v; applyBenefits(); }
+        });
+        row.querySelector('.b-remove').addEventListener('click', function () {
+            guideBenefits.splice(i, 1);
+            renderBenefitRows();
+            applyBenefits();
+        });
+        wrap.appendChild(row);
+    });
+}
+
+function applyBenefits() {
+    const agg = benefitAggregate();
+    setNumberValue('ssN', agg.ss);
+    if (agg.ssStart !== null) setNumberValue('ssStartN', agg.ssStart);
+    setNumberValue('otherIncN', agg.otherTotal);
+    if (agg.otherStart !== null) setNumberValue('otherStartN', agg.otherStart);
+    const cat = document.getElementById('otherCat');
+    if (cat) cat.value = agg.otherCat;
+    renderBenefitNote(agg);
+    updateAll();
+}
+
+/* Keep the list honest when the plan changes somewhere else:
+   if the aggregated list no longer matches the inputs, and no
+   row is being edited right now, re-derive the rows from the
+   inputs. While a row has focus the list is the editor's own
+   state and is left alone. */
+function syncBenefitsFromInputs(inp) {
+    const wrap = document.getElementById('benefitRows');
+    if (!wrap) return;
+    if (wrap.contains(document.activeElement)) return;
+    const agg = benefitAggregate();
+    const drift = agg.ss !== inp.ssMonthly || agg.otherTotal !== inp.otherMonthly ||
+        (agg.ss > 0 && agg.ssStart !== inp.ssStartAge) ||
+        (agg.otherTotal > 0 && (agg.otherStart !== inp.otherStartAge || agg.otherCat !== inp.otherCat));
+    if (!drift) return;
+    guideBenefits = benefitsFromInputs(inp);
+    renderBenefitRows();
+    renderBenefitNote(benefitAggregate());
+}
+
+let guideStepNow = 1;
+const GUIDE_TITLES = { 1: 'How old are you', 2: 'How much you make', 3: 'When you retire', 4: 'What you will spend', 5: 'Your benefits' };
+
+function guideGo(step) {
+    guideStepNow = Math.min(5, Math.max(1, step));
+    document.querySelectorAll('#buildGuide .gstep').forEach(function (p) {
+        p.hidden = +p.getAttribute('data-gstep') !== guideStepNow;
+    });
+    const prog = document.getElementById('guideProgress');
+    if (prog) prog.textContent = 'Step ' + guideStepNow + ' of 5: ' + GUIDE_TITLES[guideStepNow];
+    const back = document.getElementById('guideBack');
+    const next = document.getElementById('guideNext');
+    const done = document.getElementById('guideDone');
+    if (back) back.disabled = guideStepNow === 1;
+    if (next) next.hidden = guideStepNow === 5;
+    if (done) done.hidden = guideStepNow !== 5;
+    // Step 5 holds a chart that was hidden while earlier steps
+    // showed; redraw so it lands at full width.
+    if (guideStepNow === 5) renderPlainCharts();
+}
+
+function guideSetVisible(open) {
+    const card = document.getElementById('buildGuide');
+    const bar = document.getElementById('guideBar');
+    if (card) { card.hidden = !open; card.style.display = open ? '' : 'none'; }
+    if (bar) { bar.hidden = open; bar.style.display = open ? 'none' : ''; }
+}
+
+function bindPlainLayer() {
+    const onRange = function (id, fn) {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', function () {
+            const v = parseFloat(el.value);
+            if (!isNaN(v)) fn(v);
+        });
+    };
+    onRange('slRetire', function (v) {
+        const years = Math.min(40, Math.max(5, Math.round(v - numVal('ageNum', 40))));
+        setNumberValue('yearsNum', years);
+        updateAll();
+    });
+    onRange('slSpend', function (v) { setNumberValue('spendingN', Math.round(v * 12)); updateAll(); });
+    onRange('slSave', function (v) { setNumberValue('annualContribution', Math.round(v * 12)); updateAll(); });
+
+    // Growth-path buttons write the existing scenario select
+    // and fire its change event, so the whole page follows
+    // through the normal recalculation; syncScenSegs (run by
+    // that recalculation) presses the matching button in both
+    // renderings.
+    document.querySelectorAll('.scen-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const sel = document.getElementById('incomeScenario');
+            const key = btn.getAttribute('data-scen');
+            if (!sel || sel.value === key) return;
+            sel.value = key;
+            sel.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+    });
+
+    // Plan section chips: quiet in-page jumps within the long
+    // Simple Plan view. Presentation only: they scroll to a card
+    // and never touch inputs, state, or the URL hash.
+    document.querySelectorAll('.planchip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+            const key = chip.getAttribute('data-chip');
+            let target = null;
+            if (key === 'guide') {
+                const card = document.getElementById('buildGuide');
+                const bar = document.getElementById('guideBar');
+                target = (card && !card.hidden && card.style.display !== 'none') ? card : bar;
+            } else {
+                target = document.getElementById(key);
+            }
+            if (!target) return;
+            const reduce = window.matchMedia &&
+                window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const y = target.getBoundingClientRect().top + window.scrollY - 68;
+            window.scrollTo({ top: Math.max(0, y), behavior: reduce ? 'auto' : 'smooth' });
+        });
+    });
+
+    // Guide fields write the real Plan inputs, then recalculate
+    // the normal way.
+    const gw = function (id, apply) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', function () {
+            const v = parseFloat(el.value);
+            if (isNaN(v)) return;
+            apply(v);
+            updateAll();
+        });
+    };
+    const direct = function (gid, rid) { gw(gid, function (v) { setNumberValue(rid, v); }); };
+    direct('gAge', 'ageNum');
+    gw('gRetireAge', function (v) {
+        const years = Math.min(40, Math.max(5, Math.round(v - numVal('ageNum', 40))));
+        setNumberValue('yearsNum', years);
+    });
+    direct('gPlanAge', 'planAgeN');
+    gw('gPayAmount', function (v) { document.getElementById('payAmount').value = v; });
+    direct('gPayHours', 'payHours');
+    gw('gSaveMonth', function (v) { setNumberValue('annualContribution', Math.round(v * 12)); });
+    gw('gSavedTotal', function (v) {
+        // One plain total: it all lands in pre-tax, and the
+        // bucket link makes the portfolio total follow, exactly
+        // like typing the split in the bucket card itself.
+        setNumberValue('bucketPretaxN', Math.round(v));
+        setNumberValue('bucketRothN', 0);
+        setNumberValue('bucketTaxableN', 0);
+        setNumberValue('bucketBasisN', 0);
+        setNumberValue('bucketHsaN', 0);
+        syncBucketLink('bucketPretaxN');
+    });
+    gw('gSpend', function (v) { setNumberValue('spendingN', Math.round(v * 12)); });
+    const gPer = document.getElementById('gPayPeriod');
+    if (gPer) gPer.addEventListener('change', function () {
+        document.getElementById('payPeriod').value = gPer.value;
+        const hg = document.getElementById('gPayHoursGroup');
+        if (hg) hg.hidden = gPer.value !== 'hourly';
+        updateAll();
+    });
+
+    // The benefits list starts as a mirror of the plan inputs.
+    guideBenefits = benefitsFromInputs(getInputs());
+    renderBenefitRows();
+    renderBenefitNote(benefitAggregate());
+    const addBtn = document.getElementById('benefitAdd');
+    if (addBtn) addBtn.addEventListener('click', function () {
+        const hasSs = guideBenefits.some(function (b) { return b.type === 'ss'; });
+        guideBenefits.push({ type: hasSs ? 'pension' : 'ss', monthly: 0, startAge: 65 });
+        renderBenefitRows();
+    });
+
+    const back = document.getElementById('guideBack');
+    const next = document.getElementById('guideNext');
+    const done = document.getElementById('guideDone');
+    const skip = document.getElementById('guideSkip');
+    const open = document.getElementById('guideOpen');
+    if (back) back.addEventListener('click', function () { guideGo(guideStepNow - 1); });
+    if (next) next.addEventListener('click', function () { guideGo(guideStepNow + 1); });
+    if (skip) skip.addEventListener('click', function () {
+        try { localStorage.setItem(PLAIN_GUIDE_KEY, 'done'); } catch (e) {}
+        guideSetVisible(false);
+    });
+    if (done) done.addEventListener('click', function () {
+        try { localStorage.setItem(PLAIN_GUIDE_KEY, 'done'); } catch (e) {}
+        guideSetVisible(false);
+        const hero = document.getElementById('heroCard');
+        if (hero) hero.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        renderPlainCharts();
+    });
+    if (open) open.addEventListener('click', function () {
+        try { localStorage.removeItem(PLAIN_GUIDE_KEY); } catch (e) {}
+        // Re-derive the benefits list so anything changed in
+        // the Plan since the guide last ran is honored.
+        guideBenefits = benefitsFromInputs(getInputs());
+        renderBenefitRows();
+        renderBenefitNote(benefitAggregate());
+        guideSetVisible(true);
+        guideGo(1);
+        renderPlainCharts();
+    });
+    let dismissed = false;
+    try { dismissed = localStorage.getItem(PLAIN_GUIDE_KEY) === 'done'; } catch (e) {}
+    guideSetVisible(!dismissed);
+    guideGo(1);
+}
+
 function init() {
     bindNumbers();
     bindBeginnerControls();
@@ -4324,6 +5885,7 @@ function init() {
     bindTabs();
     bindViewMode();
     bindGrowthKeys();
+    bindPlainLayer();
     document.getElementById('mcRun').addEventListener('click', runMC);
     document.getElementById('mcPathsLabel').textContent = MODEL.mcPaths.toLocaleString();
     if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) setTheme('dark');
@@ -4341,7 +5903,7 @@ function init() {
     window.addEventListener('resize', function () {
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(function () {
-            if (STATE.last) { renderChart(STATE.last.acc, STATE.last.inp); renderIncomeChart(STATE.last.income, STATE.last.inp); }
+            if (STATE.last) { renderChart(STATE.last.acc, STATE.last.inp); renderIncomeChart(STATE.last.income, STATE.last.inp); renderPlainCharts(); }
             if (STATE.mcBand) renderMCChart(STATE.mcBand);
         }, 200);
     });
